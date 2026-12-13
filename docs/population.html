@@ -1,0 +1,21 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Миллиард кристаллов · Cirrus Lab</title><link rel="stylesheet" href="atlas.css"><link rel="icon" href="logo.svg">
+<script defer src="atlas.js"></script></head><body>
+<header><nav><a class="brand" href="index.html"><img src="logo.svg" width="36" height="36" alt="">Cirrus <b>Lab</b></a>
+<a href="index.html">Опыты</a><a href="cirrus-manual.pdf">Руководство · PDF</a><a href="https://github.com/KirillSalnikov/Cirrus-Lidar-Microphysics">GitHub ↗</a></nav></header>
+<main><div class="kicker"><a href="index.html">Все опыты</a> / 01 из 10</div>
+<h1>Миллиард кристаллов</h1><p class="lead">Какой объём занимает облако и насколько близко соседние частицы?</p>
+<div class="layout"><article><div class="tabs"><button aria-pressed="true" data-view="population1">Состав облака</button><button aria-pressed="false" data-view="population2">Два пролёта</button></div><section id="population1" class="view" >
+<div class="plot"><a href="plots/population1.png"><img src="plots/population1.png" alt="Состав облака. Открыть крупный график. Значения приведены в таблице ниже."></a></div>
+<p class="hint">Доли по числу и по массе различаются. Здесь показана одна реализация с номером 42.</p>
+<div class="between"><h2>Состав облака</h2><a href="data/population1.csv" download>Таблица CSV ↓</a></div>
+<div class="scroll"><table><thead><tr><th scope="col">Семейство</th><th scope="col">Частиц</th><th scope="col">Доля, %</th></tr></thead><tbody><tr><td>Компактный кристалл</td><td>167 174 796</td><td>16,717</td></tr><tr><td>Неправильная форма</td><td>657 980 861</td><td>65,798</td></tr><tr><td>Пластинка</td><td>30 713 724</td><td>3,0714</td></tr><tr><td>Столбик</td><td>17 269 208</td><td>1,7269</td></tr><tr><td>Полый столбик</td><td>1 291 738</td><td>0,12917</td></tr><tr><td>Розетка из пуль</td><td>40 050 141</td><td>4,005</td></tr><tr><td>Сросшиеся пластинки</td><td>34 366 421</td><td>3,4366</td></tr><tr><td>Агрегат</td><td>51 153 111</td><td>5,1153</td></tr></tbody></table></div></section><section id="population2" class="view" hidden>
+<div class="plot"><a href="plots/population2.png"><img src="plots/population2.png" alt="Два пролёта. Открыть крупный график. Значения приведены в таблице ниже."></a></div>
+<p class="hint">Размеры после калибровки по ледности. Характеристики вычислены по распределению и контрольной выборке.</p>
+<div class="between"><h2>Два пролёта</h2><a href="data/population2.csv" download>Таблица CSV ↓</a></div>
+<div class="scroll"><table><thead><tr><th scope="col">Пролёт</th><th scope="col">N, л⁻¹</th><th scope="col">D₅₀, мкм</th><th scope="col">IWC, мг/м³</th><th scope="col">α, км⁻¹</th></tr></thead><tbody><tr><td>VERIFY2</td><td>42,201</td><td>124,33</td><td>25,995</td><td>0,9408</td></tr><tr><td>VERIFY6</td><td>27,76</td><td>46,476</td><td>1,754</td><td>0,10983</td></tr></tbody></table></div></section></article>
+<aside><h2>Условия</h2><p>VERIFY6 · 14 января 2025 года. Гистограмма зонда FAAM задаёт размеры и концентрацию. Формы выбраны по условным частотам PHIPS. Масштаб подогнан по ледности EarthCARE.</p><div class="result"><h2>Вывод</h2><p>Сторона куба 33,026 м, блоков 4096. Среднее расстояние до соседа по выборке 18,288 мм, по пуассоновской формуле 18,295 мм. Равномерный случайный старт не описывает турбулентное сгущение.</p></div>
+<h2>Методика и данные</h2><a href="cirrus-manual.pdf#page=3">Руководство · с. 3 ↗</a><a href="https://github.com/KirillSalnikov/Cirrus-Lidar-Microphysics/blob/main/PHYSICS.md">PHYSICS.md ↗</a><a href="https://github.com/KirillSalnikov/Cirrus-Lidar-Microphysics/blob/main/OBSERVATIONS.md">OBSERVATIONS.md ↗</a><a href="https://github.com/KirillSalnikov/Cirrus-Lidar-Microphysics/blob/main/results/billion.json">billion.json ↗</a></aside></div>
+<div class="next"><a href="index.html">← Все опыты</a><a href="growth.html">Как растут грани →</a></div></main>
+<footer>Cirrus Lab · Численные эксперименты с перистыми облаками<span><a href="https://github.com/KirillSalnikov/Cirrus-Lidar-Microphysics#readme">Локальная модель ↗</a></span></footer></body></html>
