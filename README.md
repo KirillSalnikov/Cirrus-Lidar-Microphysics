@@ -1,8 +1,8 @@
 # Микрофизика перистого облака
 
-[Атлас 10 численных экспериментов](docs/README.md) · [Руководство по физике и формулам, PDF](docs/cirrus-manual.pdf) · [Скачать PDF](https://raw.githubusercontent.com/KirillSalnikov/Cirrus-Lidar-Microphysics/main/docs/cirrus-manual.pdf)
+[Открыть атлас 10 экспериментов](https://kirillsalnikov.github.io/Cirrus-Lidar-Microphysics/) · [Руководство по физике и формулам, PDF](https://kirillsalnikov.github.io/Cirrus-Lidar-Microphysics/cirrus-manual.pdf) · [Читать опыты на GitHub](docs/README.md)
 
-В атласе собраны 32 графика с таблицами и CSV. Чтобы просмотреть опыты без Python и интернета, откройте `docs/index.html` из локальной копии репозитория. [Как пересобрать атлас и PDF](publication/README.md).
+В атласе собраны 32 графика с таблицами и CSV. Для просмотра без Python и интернета [скачайте архив атласа](https://github.com/KirillSalnikov/Cirrus-Lidar-Microphysics/archive/refs/heads/gh-pages.zip), распакуйте его и откройте `index.html`. В полной копии проекта он находится в `docs/` рядом с [PDF](docs/cirrus-manual.pdf). [Как пересобрать атлас и PDF](publication/README.md).
 
 Здесь можно сгенерировать отдельный кристалл или восстановить участок облака из **1 000 000 000** частиц. В исходном состоянии у каждой частицы есть координаты, семейство формы, максимальный размер и параметры геометрии. Из них вычисляются масса льда, средняя площадь проекции и установившаяся скорость оседания. По номеру частицы можно получить замкнутую треугольную сетку.
 
