@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cirrus Lab · Сходимость по участкам</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/factors.css" />
+    <link rel="stylesheet" href="/regions.css" />
+    <script type="module" src="/regions.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="/" class="brand"><img src="/logo.svg" width="32" height="32" alt="" /> Cirrus <b>Lab</b></a
+        ><a href="/factors">Анализ факторов</a><a href="/convergence.csv" download>Сходимость CSV ↓</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <small>ATLID &nbsp; / &nbsp; 355 нм &nbsp; · &nbsp; VERIFY2 &nbsp; · &nbsp; ИЗОТРОПНОЕ ОБЛАКО</small>
+        <h1>Сходимость по участкам облака</h1>
+        <p>
+          Среднее стабилизируется с ростом выборки. Редкие яркие отражения вызывают скачки. На глубине 12
+          ошибка среднего для 32 участков составила 20,0%, для 128 участков она снизилась до 9,8%.
+        </p>
+      </div>
+      <section class="panel">
+        <div class="heading">
+          <h2>Накопление наблюдений</h2>
+          <label
+            >Серия
+            <select id="group">
+              <option value="cubes12">Участки · глубина 12</option>
+              <option value="cubes10">Участки · глубина 10</option>
+              <option value="scan12">Сканирование +5° · глубина 12</option>
+              <option value="beam12">Пучок · 32 выборки</option>
+            </select></label
+          >
+        </div>
+        <div class="cols">
+          <div>
+            <div class="buttons" id="metric">
+              <button data-metric="beta" aria-pressed="true">Рассеяние β</button
+              ><button data-metric="delta" aria-pressed="false">Деполяризация δ</button
+              ><button data-metric="rse" aria-pressed="false">Ошибка β</button>
+            </div>
+            <div class="note" id="unit"></div>
+            <div id="graph" role="img"></div>
+            <label class="slider"
+              ><span id="amount"><span>Число наблюдений</span><output id="n"></output></span>
+              <input id="count" type="range" min="1" max="128" value="128"
+            /></label>
+            <div class="order">
+              <button id="shuffle">Перемешать участки</button><button id="reset">Исходный порядок</button>
+            </div>
+          </div>
+          <div class="info" aria-live="polite">
+            <div id="view"></div>
+            <strong id="gain"></strong>
+            <p id="change"></p>
+            <div id="stats"></div>
+          </div>
+        </div>
+        <p class="note" id="note"></p>
+      </section>
+      <section class="pair">
+        <div class="panel">
+          <h2>Как меняется оценка</h2>
+          <div class="scroll" id="table"></div>
+          <p class="note">
+            β приведён в Мм⁻¹ ср⁻¹. Ошибка β — стандартная ошибка среднего, делённая на среднее. δ вычисляется
+            из отношения сумм каналов. Перемешивание показывает влияние порядка при тех же наблюдениях.
+          </p>
+        </div>
+        <div class="panel">
+          <h2>Насколько устойчива оценка?</h2>
+          <p id="interval"></p>
+          <div id="planning"></div>
+          <p id="caution" class="note"></p>
+          <a id="inspect">Открыть самый яркий участок ↗</a>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Глубина трассировки и угол сканирования</h2>
+        <div id="paired"></div>
+        <p class="note">
+          Во всех трёх сериях сохранены центры, формы и ориентации тех же кристаллов. Показаны парные различия
+          и одна стандартная ошибка. На результат влияют редкие яркие кристаллы. Оценки по 128 участкам
+          относятся к одной и той же выборке, складывать число наблюдений трёх серий нельзя.
+        </p>
+        <div class="links">
+          <a href="/?example=region&amp;scan=5">Настроить угол сканирования ↗</a
+          ><a href="/regions.csv" download>Участки CSV ↓</a>
+        </div>
+      </section>
+      <section class="panel details">
+        <h2>Метод расчёта</h2>
+        <p>
+          В однородной модели из миллиарда кристаллов выбраны 128 отдельных блоков. В каждом рассчитаны все
+          частицы внутри куба со стороной 20 см в центре луча. Направление падения и обратное рассеяние
+          вычислены для каждой частицы. Использован режим MBS-fast с объединением плоских граней. Показано
+          объёмное обратное рассеяние при входной линейной поляризации +Q.
+        </p>
+        <p id="beamInfo"></p>
+        <p>
+          Вертикальный профиль, пространственные корреляции реального облака, шум детектора и ослабление на
+          пути исключены. Повторный запуск одной и той же пробы не увеличивает число независимых наблюдений.
+          Модельный поперечный угол дополняет штатное направление
+          <a href="https://amt.copernicus.org/articles/16/3581/2023/index.html"
+            >ATLID на 3° назад вдоль орбиты</a
+          >. Для сравнения углов проба центрируется на пучке заново.
+        </p>
+        <div class="links">
+          <a href="/beams.csv" download>Выборки пучка CSV ↓</a
+          ><a href="/regions.json" download>Полный отчёт JSON ↓</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

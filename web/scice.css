@@ -1,0 +1,295 @@
+[hidden] {
+  display: none !important;
+}
+:root {
+  --gold: #ffbf78;
+  --cyan: #62dedc;
+}
+.source,
+.action,
+.legend,
+.mixHead,
+.rowHead,
+.shareTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.source {
+  padding-block: 15px;
+}
+.source select {
+  margin: 0;
+  max-width: 100%;
+  font-weight: 550;
+}
+#origin,
+.note,
+.legend,
+#status,
+.shareTitle {
+  color: var(--muted);
+  font-size: 13px;
+}
+#status {
+  margin: 0;
+  color: var(--gold);
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 34px;
+}
+.layout > div {
+  min-width: 0;
+}
+.inset {
+  background: #0b1521;
+  padding: 20px;
+  border-radius: 12px;
+  align-self: start;
+}
+#mainResult {
+  font-size: 32px;
+  color: var(--cyan);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 7px 0;
+}
+#interpret {
+  font-size: 14px;
+}
+.legend {
+  gap: 7px;
+}
+.legend i {
+  display: inline-block;
+  width: 15px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--cyan);
+}
+.legend i + i {
+  margin-left: 10px;
+  background: var(--gold);
+}
+#rows button {
+  display: grid;
+  grid-template-columns: 132px 1fr 68px 68px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  gap: 8px;
+  margin-bottom: 3px;
+  background: none;
+  border-color: transparent;
+  font-size: 14px;
+  padding: 8px;
+}
+#rows button[aria-pressed="true"],
+#rows button:hover {
+  border-color: #326175;
+  background: #112b39;
+  color: #fff;
+}
+#rows strong,
+#rows em {
+  text-align: right;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 550;
+  color: var(--cyan);
+}
+#rows em {
+  color: var(--gold);
+}
+#rows button.single {
+  grid-template-columns: 145px 1fr 72px;
+}
+.tracks {
+  display: grid;
+  gap: 3px;
+}
+.tracks i,
+.stack i {
+  height: 6px;
+  border-radius: 2px;
+}
+.tracks i:first-child {
+  background: var(--cyan);
+}
+.tracks i + i {
+  background: var(--gold);
+}
+#rows .tracks {
+  border-left: 1px solid #415363;
+}
+.note {
+  margin: 12px 0 0;
+}
+.mixHead,
+.rowHead,
+.shareTitle {
+  justify-content: space-between;
+}
+input[type="number"] {
+  background: #0a1421;
+  border: 1px solid #30445a;
+  padding: 6px 9px;
+  border-radius: 6px;
+  color: white;
+  font: inherit;
+  cursor: text;
+  min-width: 0;
+}
+.numbers,
+#custom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#custom {
+  flex-basis: 100%;
+  grid-template-columns: repeat(4, 1fr);
+}
+.numbers label,
+#custom label,
+.slider {
+  color: var(--muted);
+  font-size: 14px;
+  min-width: 0;
+}
+.slider {
+  margin: 12px 0;
+}
+#mix {
+  margin-top: 7px;
+}
+.mixHead button,
+#save {
+  font-size: 13px;
+}
+.rowHead label {
+  font-size: 14px;
+}
+.rowHead i {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  margin-right: 8px;
+  border-radius: 3px;
+}
+.rowHead input {
+  width: 90px;
+  font-size: 14px;
+  padding: 3px 6px;
+  margin: 0;
+  text-align: right;
+}
+.rowHead span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--muted);
+}
+#mix input[type="range"] {
+  margin: 4px 0 11px;
+}
+.stack {
+  display: flex;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  margin: 5px 0 10px;
+}
+.stack i {
+  height: 10px;
+  border-radius: 0;
+}
+#cdf {
+  margin-top: 17px;
+}
+#quantiles {
+  font-size: 14px;
+  margin-top: 8px;
+}
+.links {
+  margin-top: 21px;
+  font-size: 14px;
+  gap: 12px;
+}
+#optimize {
+  background: var(--cyan);
+  color: #08242a;
+  font-weight: 600;
+  border: 0;
+}
+button:disabled {
+  opacity: 0.5;
+}
+#summary {
+  color: var(--cyan);
+}
+#uncertainty button {
+  margin: 0 6px 6px 0;
+}
+td:last-child {
+  font-variant-numeric: tabular-nums;
+}
+#holdout {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 14px 0;
+}
+#holdout b {
+  color: #e5eff9;
+}
+@media (max-width: 940px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .action select {
+    margin-left: 0;
+  }
+  #custom {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 560px) {
+  #rows button,
+  #rows button.single {
+    grid-template-columns: 98px 1fr 50px 50px;
+    gap: 5px;
+    padding: 8px 3px;
+    font-size: 12px;
+  }
+  #rows button.single {
+    grid-template-columns: 114px 1fr 55px;
+  }
+  #rows strong,
+  #rows em {
+    font-size: 12px;
+  }
+  .inset {
+    padding: 15px;
+  }
+  .source select {
+    width: 100%;
+    font-size: 14px;
+  }
+  .action {
+    gap: 6px;
+    font-size: 14px;
+  }
+  .action select {
+    max-width: 180px;
+  }
+  #mainResult {
+    font-size: 26px;
+  }
+  #cdf text {
+    font-size: 17px;
+  }
+}

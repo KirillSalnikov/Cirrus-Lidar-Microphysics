@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Турбулентность и зеркальный блик · Cirrus Lab</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/factors.css" />
+    <link rel="stylesheet" href="/turbulence.css" />
+    <script type="module" src="/turbulence.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="/" class="brand"><img src="/logo.svg" width="36" height="36" alt="" /> Cirrus <b>Lab</b></a>
+        <a href="#cone">Форма блика</a><a href="/experiments.csv" download>Расчёты CSV ↓</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <small
+          >EARTHCARE ATLID &nbsp; / &nbsp; 355 НМ &nbsp; · &nbsp; VERIFY2 &nbsp; · &nbsp; ПРОБА 650716</small
+        >
+        <h1>Турбулентность и зеркальный блик</h1>
+        <p>
+          Как меняется возврат, когда ветер поворачивает кристаллы? Для каждого угла лазера фиксируем частицы
+          и меняем только турбулентное поле. На графике показан первый порядок с ослаблением в слое 10 м.
+        </p>
+      </div>
+      <p role="status" id="status">Загружаем расчёты MBS-fast…</p>
+      <div id="report" hidden>
+        <section class="panel">
+          <div class="heading">
+            <h2>Фотонов на апертуре за импульс</h2>
+            <div class="buttons" aria-label="Угол лидара">
+              <button data-angle="0" aria-pressed="true">Надир · 0°</button>
+              <button data-angle="3" aria-pressed="false">ATLID · 3°</button>
+            </div>
+          </div>
+          <div class="cols">
+            <div>
+              <div id="legend"><span>Отдельные поля ветра</span><span>Медиана</span></div>
+              <svg id="response" role="img" aria-label="Сигнал в зависимости от диссипации энергии"></svg>
+              <div id="pick" class="levels" aria-label="Значения диссипации"></div>
+              <div class="angleCaption">Диссипация ε, м²/с³</div>
+              <p class="note">
+                Выберите столбец. Для каждого ненулевого ε рассчитано 12 полей. При ε = 0 поле одно.
+                Вертикальная шкала логарифмическая. Масштаб подстраивается под выбранный угол.
+              </p>
+            </div>
+            <div class="info" aria-live="polite">
+              <small id="case"></small><b id="gain"></b>
+              <div id="change"></div>
+              <div id="spread"></div>
+              <label class="slider"
+                ><span>Поле ветра <output id="run"></output></span
+                ><input id="realization" type="range" min="0" max="11" value="0" step="1"
+              /></label>
+              <div id="oneTrial"></div>
+              <div class="detailLinks">
+                <a id="openBeam">Расчёт пучка ↗</a><a id="openPatch">Поворот в пробе ↗</a>
+              </div>
+            </div>
+          </div>
+          <p class="model" id="interpret"></p>
+          <details>
+            <summary>Числа для всех режимов</summary>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ε, м²/с³</th>
+                    <th>Минимум</th>
+                    <th>Медиана</th>
+                    <th>Максимум</th>
+                    <th>Среднее</th>
+                    <th>Полей</th>
+                  </tr>
+                </thead>
+                <tbody id="summary"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+        <section class="panel" id="cone">
+          <div class="heading">
+            <h2>Что пропускает расчёт строго на 180°</h2>
+            <a href="/cone.csv" download>Результаты CSV ↓</a>
+          </div>
+          <p>
+            Отдельная проверка второго порядка в надир. Луч отражается от пластинки, затем рассеивается вперёд
+            на другом кристалле и попадает в приёмник. Сравниваем два расчёта одного пути для
+            неполяризованного света.
+          </p>
+          <div class="cols">
+            <div>
+              <div
+                class="levels"
+                id="conePick"
+                aria-label="Диссипация для проверки углового распределения"
+              ></div>
+              <div class="angleCaption">ε, м²/с³ · поле № 0</div>
+              <div class="curveHeading">Возврат пластинок относительно значения при 180°</div>
+              <svg
+                id="profile"
+                role="img"
+                aria-label="Относительный возврат по углу от точного обратного направления"
+              ></svg>
+              <label class="slider"
+                ><span>Отклонение от 180°<output id="angle"></output></span>
+                <input id="delta" type="range" min="0" step="1" value="12" max="500"
+              /></label>
+            </div>
+            <div class="info">
+              <small>ФОТОНОВ НА ИМПУЛЬС · ТОЛЬКО ЭТОТ ПУТЬ</small>
+              <div id="contribution"></div>
+              <p class="model" id="difference"></p>
+              <div id="check"></div>
+              <a id="coneTrial">Открыть исходный пучок ↗</a>
+            </div>
+          </div>
+          <p class="note">
+            Для 357 представителей пластинок использованы 501 полярный угол от 178° до 180° и 36 азимутов.
+            Изменение M₁₁ усреднено с учётом дифракции на второй частице. Пунктир показывает предположение о
+            постоянном обратном сечении. Вклад относится только к отклонению на обратном пути. Он считается
+            отдельно от основного результата для линейной поляризации.
+          </p>
+        </section>
+        <section class="panel details">
+          <h2>Как читать эксперимент</h2>
+          <p>
+            Лазерный импульс 35 мДж. В каждом расчёте MBS-fast использовано 12 000 взвешенных представителей,
+            глубина 12. Пластинки и сплошные столбики с числом Рейнольдса по полуоси до 10 вращаются 0,25 с.
+            Средний сдвиг ветра равен нулю. Гравитация поддерживает оседание. Инерция замедляет реакцию
+            частицы на ветер, а изменение скорости обтекания и градиент ветра влияют на момент сил.
+          </p>
+          <p>
+            Поле синтетическое, из 32 поперечных волн на масштабе Колмогорова. Номер поля определяет фазы и
+            направления волн. Степень турбулентности в полёте VERIFY2 по этой серии не восстанавливается.
+            Пространственное распределение и спектр размеров фиксированы. Исключены каскад крупных вихрей,
+            перестройка облака и столкновения.
+          </p>
+          <p>
+            Размах по 12 полям показывает чувствительность к случайному ветру при данной выборке кристаллов.
+            Ошибка выборки относится к вкладам представителей одного пучка. При сильных бликах одиночные
+            кристаллы способны определять значительную часть сигнала. Для выводов о популяции нужны
+            независимые участки облака.
+          </p>
+          <div class="links">
+            <a href="https://arxiv.org/abs/2007.11530">Gustavsson и др. · Вращение в турбулентности ↗</a
+            ><a href="https://doi.org/10.1175/2008JAS2642.1">Hogan · Малоугловой перенос ↗</a
+            ><a href="/regions">Сходимость по участкам ↗</a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,86 @@
+[
+  {
+    "doi": "10.5281/zenodo.10552039",
+    "url": "https://zenodo.org/api/records/10552039/files/2007014083507_03801_CCM-CAP_reduced.h5/content",
+    "md5": "76036317c9e18e5938956d3c9aea2acf",
+    "size": 224172650,
+    "file": "2007014083507_03801_CCM-CAP_reduced.h5"
+  },
+  {
+    "doi": "10.5281/zenodo.10552039",
+    "url": "https://zenodo.org/api/records/10552039/files/2007123094338_05389_CCM-CAP_reduced.h5/content",
+    "md5": "8240d8fcf17ca1dbf8639837a9d2a33f",
+    "size": 170033709,
+    "file": "2007123094338_05389_CCM-CAP_reduced.h5"
+  },
+  {
+    "doi": "10.5281/zenodo.10552039",
+    "url": "https://zenodo.org/api/records/10552039/files/2008220095706_12117_CCM-CAP_reduced.h5/content",
+    "md5": "a72dcf4718eb6ccc229382b0a50f68d1",
+    "size": 240856978,
+    "file": "2008220095706_12117_CCM-CAP_reduced.h5"
+  },
+  {
+    "doi": "10.5281/zenodo.18459504",
+    "url": "https://zenodo.org/api/records/18459504/files/PHIPS_CIRRUSHL_PbP_cirrus.nc/content",
+    "md5": "2bd22af1b7136559c30902212274261f",
+    "size": 27946887,
+    "file": "PHIPS_CIRRUSHL_PbP_cirrus.nc"
+  },
+  {
+    "doi": "10.5281/zenodo.22043988",
+    "url": "https://zenodo.org/api/records/22043988/files/earthcare_insitu_comparison.zip/content",
+    "md5": "6aa65114bd01464c990fab938f398d0b",
+    "size": 534236509,
+    "file": "earthcare_insitu_comparison.zip",
+    "entries": {
+      "colocated_data/earthcare_insitu_ecalot3_20241104_02487D.nc": {
+        "output": "colocated_data/earthcare_insitu_ecalot3_20241104_02487D.nc",
+        "sha256": "d42045ce9d0bd24dc5a7e19ee37ea57b720365d525ea7d43301f8942976a54ee"
+      },
+      "colocated_data/earthcare_insitu_ecalot6_20250127_03794D.nc": {
+        "output": "colocated_data/earthcare_insitu_ecalot6_20250127_03794D.nc",
+        "sha256": "c9b10631c8f8219f56a564777fb1834353669378d20b8c4722ebc0811fc263d9"
+      },
+      "colocated_data/earthcare_insitu_verify2_20241107_02531D.nc": {
+        "output": "colocated_data/earthcare_insitu_verify2_20241107_02531D.nc",
+        "sha256": "a6f3d6b0fba1249f2b8744bf711c9c1d4252525ca75bb2295442d0f14d1c581b"
+      },
+      "colocated_data/earthcare_insitu_verify4_20241118_02702D.nc": {
+        "output": "colocated_data/earthcare_insitu_verify4_20241118_02702D.nc",
+        "sha256": "48d919ced70e63d797567a8be43cdf18352aa420636c02a85a7f37638d3202ee"
+      },
+      "colocated_data/earthcare_insitu_verify6_20250114_03589D.nc": {
+        "output": "colocated_data/earthcare_insitu_verify6_20250114_03589D.nc",
+        "sha256": "f0e2683410576656551f8e8b289a028f367114d2af86e5eed34bdac2d8f42406"
+      },
+      "earthcare_products/verify6_20250114_03589D/ECA_EXDB_ACM_CAP_2B_20250114T150728Z_20260402T003957Z_03589D.h5": {
+        "output": "ECA_EXDB_ACM_CAP_2B_20250114T150728Z_20260402T003957Z_03589D.h5",
+        "sha256": "86c1267e41241cff88d352ea7006e3e9b28bda4d445a9761677f062e5dbe0a08"
+      },
+      "earthcare_products/verify2_20241107_02531D/ECA_EXDB_ACM_CAP_2B_20241107T151613Z_20260402T003957Z_02531D.h5": {
+        "output": "ECA_EXDB_ACM_CAP_2B_20241107T151613Z_20260402T003957Z_02531D.h5",
+        "sha256": "c7f7ce86ef34f98956ff49f7c3697f042bb42060cdb03eaf880c5d7f97794a07"
+      },
+      "earthcare_products/verify4_20241118_02702D/ECA_EXDB_ACM_CAP_2B_20241118T150154Z_20260402T003957Z_02702D.h5": {
+        "output": "ECA_EXDB_ACM_CAP_2B_20241118T150154Z_20260402T003957Z_02702D.h5",
+        "sha256": "73e2d3703cf2dac72507241357831400f8e0bbf579d8ff85dbb013a38f8418d9"
+      },
+      "earthcare_products/ecalot3_20241104_02487D/ECA_EXDB_ACM_CAP_2B_20241104T192411Z_20260402T003957Z_02487D.h5": {
+        "output": "ECA_EXDB_ACM_CAP_2B_20241104T192411Z_20260402T003957Z_02487D.h5",
+        "sha256": "3896b00b3fb71a9ff833f00225e278a273a75f35230e862a1abc9e53deae6f2b"
+      },
+      "earthcare_products/ecalot6_20250127_03794D/ECA_EXDB_ACM_CAP_2B_20250127T191901Z_20260402T003957Z_03794D.h5": {
+        "output": "ECA_EXDB_ACM_CAP_2B_20250127T191901Z_20260402T003957Z_03794D.h5",
+        "sha256": "d8f8b663a7fc29f76d0ebf7def174c6a0f96a8785511258197619406bafff27c"
+      }
+    }
+  },
+  {
+    "doi": "10.5281/zenodo.15144868",
+    "url": "https://zenodo.org/records/15144868/files/ScIce-2025%20Database.tar?download=1",
+    "md5": "a0ef428c266e7764ae3fce6e51f3fd16",
+    "size": 11341312,
+    "file": "scice-2025.tar"
+  }
+]

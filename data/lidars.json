@@ -1,0 +1,323 @@
+{
+  "atlid": {
+    "mission": "EarthCARE",
+    "name": "ATLID",
+    "mode": "УФ · HSRL",
+    "orbit_km": 393,
+    "tilt_deg": 3,
+    "fov_urad": 66.5,
+    "aperture_m": 0.62,
+    "hz": 51,
+    "gate_m": 100,
+    "along_m": 285,
+    "channels": [
+      {
+        "nm": 355,
+        "urad": 36,
+        "options": [
+          [
+            36,
+            "Модель ECSIM"
+          ],
+          [
+            45,
+            "Feofilov et al."
+          ]
+        ],
+        "ee": 0.86,
+        "energy": "35 мДж",
+        "pulse_ns": 35,
+        "qualifier": "<",
+        "polar": "Ми ∥ и ⊥, Рэлея ∥",
+        "spectral": "Интерферометр Фабри — Перо, три канала CCD",
+        "energy_mJ_range": [
+          35,
+          35
+        ]
+      }
+    ],
+    "note": "Наклон назад по орбите. Профиль объединяет два импульса. Выше 20 км шаг меняется с 100 до 500 м. В термовакуумных испытаниях диаметр с 86 % энергии регулировался в пределах 15–45 мкрад. Для 36 и 45 мкрад принята эта же конвенция. Паспортные ≈30 м нельзя автоматически считать диаметром лазера.",
+    "sources": [
+      [
+        "Donovan et al. · таблица 3, ECSIM",
+        "https://amt.copernicus.org/articles/16/5327/2023/amt-16-5327-2023.pdf#page=8"
+      ],
+      [
+        "do Carmo et al. · испытания ATLID",
+        "https://www.mdpi.com/2073-4433/12/1/76"
+      ],
+      [
+        "Feofilov et al. · параметры двух лидаров",
+        "https://amt.copernicus.org/articles/16/3363/2023/amt-16-3363-2023.pdf#page=5"
+      ],
+      [
+        "JAXA · геометрия наблюдений",
+        "https://www.eorc.jaxa.jp/EARTHCARE/about/inst_geometry_e.html"
+      ]
+    ]
+  },
+  "caliop": {
+    "mission": "CALIPSO",
+    "name": "CALIOP",
+    "mode": "Упругое рассеяние",
+    "orbit_km": 705,
+    "tilt_deg": 3,
+    "fov_urad": 130,
+    "aperture_m": 1,
+    "hz": 20.16,
+    "gate_m": 60,
+    "along_m": 1000,
+    "channels": [
+      {
+        "nm": 532,
+        "urad": 100,
+        "options": [
+          [
+            100,
+            "Номинал"
+          ],
+          [
+            110,
+            "Оптика · мин."
+          ],
+          [
+            115,
+            "Оптика · макс."
+          ]
+        ],
+        "energy": "110 мДж",
+        "pulse_ns": 20,
+        "qualifier": "≈",
+        "polar": "Линейная, приём ∥ и ⊥, чистота > 1000 ∶ 1",
+        "spectral": "Ширина линии 30 пм · ФЭУ",
+        "energy_mJ_range": [
+          110,
+          110
+        ]
+      },
+      {
+        "nm": 1064,
+        "urad": 100,
+        "options": [
+          [
+            100,
+            "Номинал"
+          ],
+          [
+            130,
+            "Оптика · мин."
+          ],
+          [
+            140,
+            "Оптика · макс."
+          ]
+        ],
+        "energy": "110 мДж",
+        "pulse_ns": 20,
+        "qualifier": "≈",
+        "polar": "Суммарный сигнал",
+        "spectral": "Ширина линии 100 пм · лавинный фотодиод",
+        "energy_mJ_range": [
+          110,
+          110
+        ]
+      }
+    ],
+    "note": "Показаны одновременные каналы Nd:YAG. Углы по измерениям оптики до запуска составляют 110–115 и 130–140 мкрад. Исходная орбита 705 км, с сентября 2018 г. около 688 км. С ноября 2007 г. наклон изменён с 0,3° на 3°. Шаг профиля указан для высот 8,2–20,2 км, ниже — 30 м по высоте и 333 м по трассе.",
+    "sources": [
+      [
+        "NASA · CALIOP, таблица 2.1 и примечание",
+        "https://ntrs.nasa.gov/api/citations/20250006623/downloads/PC-SCI-201-Calibration_rev01a.pdf#page=12"
+      ],
+      [
+        "Kar et al. · угол визирования",
+        "https://amt.copernicus.org/articles/11/1459/2018/"
+      ],
+      [
+        "Feofilov et al. · орбита",
+        "https://amt.copernicus.org/articles/16/3363/2023/amt-16-3363-2023.pdf#page=5"
+      ],
+      [
+        "AMT · сетка по высоте",
+        "https://amt.copernicus.org/articles/13/4995/2020/"
+      ]
+    ]
+  },
+  "acdl": {
+    "mission": "DQ-1",
+    "name": "ACDL-A",
+    "mode": "HSRL + ИК",
+    "orbit_km": 705,
+    "tilt_deg": 2,
+    "fov_urad": 200,
+    "aperture_m": 1,
+    "hz": 20,
+    "gate_m": 24,
+    "along_m": 330,
+    "channels": [
+      {
+        "nm": 532.024,
+        "urad": 60,
+        "options": [
+          [
+            60,
+            "Верхний предел"
+          ]
+        ],
+        "energy": "≈130 мДж",
+        "pulse_ns": 50,
+        "qualifier": "<",
+        "polar": "Линейная, ∥ и ⊥, молекулярный канал",
+        "spectral": "Йодный фильтр · стабильность частоты < 2 МГц RMS",
+        "energy_mJ_range": [
+          130,
+          130
+        ]
+      },
+      {
+        "nm": 1064.49,
+        "urad": 60,
+        "options": [
+          [
+            60,
+            "Верхний предел"
+          ]
+        ],
+        "energy": "≈180 мДж",
+        "pulse_ns": null,
+        "qualifier": "",
+        "polar": "Суммарный сигнал",
+        "spectral": "Канал упругого рассеяния",
+        "energy_mJ_range": [
+          180,
+          180
+        ]
+      }
+    ],
+    "note": "ACDL-A для облаков и аэрозоля. Взяты длины волн и предел расходимости ≤60 мкрад из таблицы Dai et al. Он условно трактуется как полный угол. Частота относится к парам импульсов. Шаг 24 м выше 7,5 км, ниже 3 м. Поле приёма около 200 мкрад и ограничение длительности взяты из описания HSRL для зелёного канала. Для ИК то же поле приёма принято как допущение. Канал CO₂ не моделируется.",
+    "sources": [
+      [
+        "Dai et al. · таблица 1",
+        "https://amt.copernicus.org/articles/17/1879/2024/amt-17-1879-2024.pdf#page=4"
+      ],
+      [
+        "Chinese Optics Letters · приёмник и длительность",
+        "https://www.researching.cn/ArticlePdf/m00005/2026/24/1/010101.pdf#page=3"
+      ],
+      [
+        "RSE · орбита DQ-1",
+        "https://www.sciencedirect.com/science/article/pii/S0034425725004729"
+      ],
+      [
+        "Bi et al. · перистые облака",
+        "https://opg.optica.org/ao/abstract.cfm?uri=ao-65-6-1965"
+      ]
+    ]
+  },
+  "cats": {
+    "mission": "МКС",
+    "name": "CATS",
+    "mode": "Режим 7.2",
+    "orbit_km": 415,
+    "tilt_deg": 0.5,
+    "fov_urad": 110,
+    "aperture_m": 0.6,
+    "hz": 4000,
+    "gate_m": 60,
+    "along_m": 350,
+    "channels": [
+      {
+        "nm": 1064,
+        "urad": 34.65,
+        "options": [
+          [
+            34.65,
+            "По пятну"
+          ],
+          [
+            72,
+            "Проект лазера 2"
+          ]
+        ],
+        "energy": "≈2 мДж на лазер",
+        "pulse_ns": 10.9,
+        "qualifier": "≈",
+        "polar": "Линейная, ∥ и ⊥",
+        "spectral": "Проектная ширина линии < 0,5 пм",
+        "energy_mJ_range": null
+      }
+    ],
+    "note": "Архив 2015–2017, основной канал 1064 нм. Эффективная расходимость оценена по схеме FFOV, 14,38 м на 415 км. Альтернативные 72 мкрад и длительность относятся к раннему проекту лазера 2. Это разные оценки, без точной покадровой калибровки. Профиль формируется с частотой 20 Гц.",
+    "sources": [
+      [
+        "NASA · геометрия FFOV",
+        "https://cats.gsfc.nasa.gov/media/docs/CATS_QS_L2O_Layer_2.01.pdf#page=3"
+      ],
+      [
+        "NASA · CATS ATBD",
+        "https://asdc.larc.nasa.gov/documents/cats/guide/CATS_ATBD.pdf"
+      ],
+      [
+        "NASA · проект лазеров",
+        "https://cats.gsfc.nasa.gov/media/docs/AGU_2012_poster.pdf"
+      ],
+      [
+        "Pauly et al. · калибровка 1064 нм",
+        "https://amt.copernicus.org/articles/12/6241/2019/"
+      ]
+    ]
+  },
+  "atlas": {
+    "mission": "ICESat-2",
+    "name": "ATLAS",
+    "mode": "ATL09 · сильный луч",
+    "orbit_km": 500,
+    "tilt_deg": 0,
+    "fov_urad": 83.5,
+    "aperture_m": 0.802,
+    "hz": 10000,
+    "gate_m": 30,
+    "along_m": 280,
+    "channels": [
+      {
+        "nm": 532.272,
+        "urad": 21,
+        "options": [
+          [
+            21,
+            "85 % энергии"
+          ]
+        ],
+        "ee": 0.85,
+        "energy": "48–172 мкДж",
+        "pulse_ns": 1.5,
+        "qualifier": "≈",
+        "polar": "Счёт фотонов, без разделения поляризаций",
+        "spectral": "Эффективная полоса приёмника 38 пм",
+        "energy_mJ_range": [
+          0.048,
+          0.172
+        ]
+      }
+    ],
+    "note": "Один из трёх сильных лучей для атмосферных профилей до 14 км. Всего шесть лучей в трёх парах. Энергия слабого луча 12–43 мкДж. Номинальная ось системы направлена в надир. Смещение конкретного луча, эксцентриситет 0,4 и индивидуальные профили CAL22 заменены круговым пятном. Длительность проектная, FWHM.",
+    "sources": [
+      [
+        "NASA · ATL02, таблица 3",
+        "https://icesat-2.gsfc.nasa.gov/sites/default/files/page_files/ICESat2_ATL02_ATBD_r006.pdf#page=17"
+      ],
+      [
+        "NASA · атмосферный продукт ATL09",
+        "https://ntrs.nasa.gov/api/citations/20200002268/downloads/20200002268.pdf#page=2"
+      ],
+      [
+        "Markus et al. · длительность импульса",
+        "https://icesat-2.gsfc.nasa.gov/sites/default/files/multimedia/Markus_etal_RSE_2017.pdf#page=12"
+      ],
+      [
+        "NASA · параметры миссии",
+        "https://icesat-2.gsfc.nasa.gov/science/specs"
+      ]
+    ]
+  }
+}

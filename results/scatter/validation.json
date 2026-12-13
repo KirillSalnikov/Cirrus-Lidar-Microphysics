@@ -1,0 +1,98 @@
+{
+  "seeds": [
+    201,
+    202,
+    203,
+    204,
+    205,
+    206,
+    207,
+    208,
+    209,
+    210,
+    211,
+    212,
+    213,
+    214,
+    215,
+    216,
+    217,
+    218,
+    219,
+    220,
+    221,
+    222,
+    223,
+    224,
+    225,
+    226,
+    227,
+    228,
+    229,
+    230,
+    231,
+    232
+  ],
+  "N": 6000,
+  "case": "verify6",
+  "device": "atlid",
+  "depth": 8,
+  "mode": "fast",
+  "solver_sha256": "aeb3022d9b230555985fca7d0dfda6511c915a365742b2f3ec8ad03da945848f",
+  "metrics": {
+    "uniform": {
+      "runs": 32,
+      "mean_photons": 5.7642693502383775,
+      "sd_photons": 2.1065864674972112,
+      "empirical_cv": 0.365455938905786,
+      "variance_reduction": 1.0,
+      "median_rse": 0.18075079170208586,
+      "median_largest_share": 0.12976799072577974,
+      "mean_weight_ratio": 0.9999999999999998,
+      "mean_depolarization": 0.42580650974730155,
+      "sd_depolarization": 0.1220826072141408,
+      "median_seconds": 11.470062912507274,
+      "mean_difference": 0.0,
+      "paired_95pct_interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "orientation": {
+      "runs": 32,
+      "mean_photons": 6.209002112463947,
+      "sd_photons": 1.052337180113095,
+      "empirical_cv": 0.16948571784194338,
+      "variance_reduction": 4.007271341873012,
+      "median_rse": 0.09969834163196012,
+      "median_largest_share": 0.05730966116136188,
+      "mean_weight_ratio": 1.0013651762949582,
+      "mean_depolarization": 0.4102805020262066,
+      "sd_depolarization": 0.10390032261408626,
+      "median_seconds": 9.989335017504345,
+      "mean_difference": 0.44473276222556996,
+      "paired_95pct_interval": [
+        -0.36861903479834895,
+        1.258084559249489
+      ]
+    },
+    "guided": {
+      "runs": 32,
+      "mean_photons": 6.007048034044786,
+      "sd_photons": 0.5962746582550357,
+      "empirical_cv": 0.09926250878562395,
+      "variance_reduction": 12.481473978532811,
+      "median_rse": 0.06502916314185597,
+      "median_largest_share": 0.03021062826430388,
+      "mean_weight_ratio": 1.0050466409244065,
+      "mean_depolarization": 0.38893090503126276,
+      "sd_depolarization": 0.03841627522382136,
+      "median_seconds": 13.722700985999836,
+      "mean_difference": 0.24277868380640857,
+      "paired_95pct_interval": [
+        -0.529598739783792,
+        1.015156107396609
+      ]
+    }
+  }
+}

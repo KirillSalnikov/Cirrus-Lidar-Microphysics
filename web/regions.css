@@ -1,0 +1,63 @@
+#metric button,
+.order button {
+  font-size: 13px;
+}
+#group {
+  max-width: 100%;
+}
+#amount {
+  margin: 8px 0;
+}
+#unit {
+  margin: 10px 0 0;
+}
+#table,
+#paired,
+.links {
+  margin-top: 14px;
+}
+#planning h3 {
+  margin: 12px 0 10px;
+}
+#inspect {
+  display: block;
+  font-size: 14px;
+  margin-top: 16px;
+}
+#inspect[hidden] {
+  display: none;
+}
+.order {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.order button {
+  color: var(--cyan);
+}
+#stats .line {
+  padding: 9px 0;
+}
+#metric {
+  flex-wrap: wrap;
+}
+@media (max-width: 620px) {
+  #group {
+    margin: 6px 0;
+  }
+  #metric button,
+  .order button {
+    font-size: 12px;
+    padding: 6px;
+  }
+  #graph svg text {
+    font-size: 18px;
+  }
+  .order {
+    gap: 4px;
+  }
+  #gain {
+    font-size: 36px;
+  }
+}

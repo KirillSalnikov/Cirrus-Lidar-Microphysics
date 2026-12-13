@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cirrus Lab · Лидарное зондирование</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/scatter.css" />
+    <link rel="stylesheet" href="/micro.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <img src="/logo.svg" width="36" height="36" alt="" /><strong>Cirrus <b>Lab</b></strong>
+        <nav aria-label="Режим работы">
+          <button id="toCloud" aria-pressed="true"><i data-icon="cloud"></i>Облако</button>
+          <button id="toScatter" aria-pressed="false"><i data-icon="wave"></i>Рассеяние</button>
+        </nav>
+        <div class="actions">
+          <button id="method" class="plain"><i data-icon="book"></i>Методика</button
+          ><button id="export" class="outline" disabled>
+            <i data-icon="download"></i><span>Экспорт<span class="wide"> данных</span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <aside class="card">
+        <div class="heading">
+          <i data-icon="tune"></i>
+          <h2>Параметры</h2>
+          <button class="plain icon" id="reset" title="Сбросить параметры" aria-label="Сбросить параметры">
+            <i data-icon="reset"></i>
+          </button>
+        </div>
+        <div class="row">
+          <label for="device">Спутник и лидар</label
+          ><button class="link" id="specs">Все ТТХ<i data-icon="arrow"></i></button>
+        </div>
+        <div class="select">
+          <i data-icon="sat"></i
+          ><select id="device" aria-label="Спутник и лидар"></select
+          ><i data-icon="down"></i>
+        </div>
+        <div class="row"><span>Длина волны</span></div>
+        <div class="channels" id="channels"></div>
+        <div class="row"><label for="divergence">Расходимость</label><output id="theta"></output></div>
+        <input id="divergence" type="range" min="5" max="160" step=".05" value="36" />
+        <div class="ticks">
+          <span>5</span
+          ><button class="link" id="angles" title="Выбрать угол из источников">Из источника</button
+          ><span>160 мкрад</span>
+        </div>
+        <div class="row"><label for="length">Длина участка</label><output id="depth"></output></div>
+        <input id="length" type="range" min=".5" max="150" step=".5" value="10" />
+        <div class="ticks">
+          <span>0,5</span><button id="gate" class="link">Весь интервал</button><span>150 м</span>
+        </div>
+        <hr />
+        <div class="heading">
+          <i data-icon="cloud"></i>
+          <h2>Облако</h2>
+          <a href="/regions" class="link" id="regionsLink">Сходимость ↗</a>
+          <button id="sample" class="link" title="Положение и номер пробы"></button>
+        </div>
+        <div class="select">
+          <select id="case" aria-label="Облачный слой">
+            <option value="verify6">VERIFY6 · 14 янв 2025</option>
+            <option value="verify2">VERIFY2 · 07 ноя 2024</option></select
+          ><i data-icon="down"></i>
+        </div>
+        <div class="row">
+          <label for="cloud">Тип облака</label><a href="/factors" class="link">Анализ факторов ↗</a>
+        </div>
+        <div class="select">
+          <select id="cloud" aria-label="Тип облака">
+            <option value="isotropic">Изотропное</option>
+            <option value="horizontal">Квазигоризонтальные пластинки</option>
+            <option value="dynamic">Вращение в потоке</option></select
+          ><i data-icon="down"></i>
+        </div>
+        <div id="rotationPanel" hidden>
+          <div class="row">
+            <label for="rotation_s">Время вращения</label><output id="rotation_sValue"></output>
+          </div>
+          <input type="range" min="0" max="2" step=".01" id="rotation_s" />
+          <div class="row"><label for="shear">Сдвиг ветра</label><output id="shearValue"></output></div>
+          <input type="range" min="-10" max="10" step=".1" id="shear" />
+          <div class="row">
+            <label for="epsilon">Турбулентность ε</label><a href="/turbulence" class="link">Анализ ↗</a>
+          </div>
+          <div class="select">
+            <select id="epsilon">
+              <option value="0">Без турбулентности</option>
+              <option value="1e-8">10⁻⁸ м²/с³</option>
+              <option value="1e-7">10⁻⁷ м²/с³</option>
+              <option value="1e-6">10⁻⁶ м²/с³</option>
+              <option value="1e-5">10⁻⁵ м²/с³</option>
+              <option value="1e-4">10⁻⁴ м²/с³</option>
+              <option value="1e-3">10⁻³ м²/с³</option>
+              <option value="1e-2">10⁻² м²/с³</option></select
+            ><i data-icon="down"></i>
+          </div>
+          <div id="flowOptions" hidden>
+            <div class="row">
+              <label for="flowSeed">Реализация ветра</label><output id="flowValue"></output>
+            </div>
+            <input type="range" min="0" max="11" step="1" value="0" id="flowSeed" />
+            <div id="flowScales"></div>
+          </div>
+          <div id="rotationCount"></div>
+          <button class="link" id="rotationPlot">График вращения ↗</button>
+        </div>
+        <div class="row">
+          <label for="sizeMode">Размеры частиц</label><a id="openScice" href="/scice" class="link">ScIce ↗</a
+          ><button id="spectrum" class="link">Спектр ↗</button>
+        </div>
+        <div class="select">
+          <select id="sizeMode">
+            <option value="flight">По данным полёта</option>
+            <option value="gamma">Гамма-распределение</option></select
+          ><i data-icon="down"></i>
+        </div>
+        <form id="gammaForm" hidden>
+          <div class="gammaInputs">
+            <label
+              >Медиана D₅₀, мкм<input
+                id="medianUm"
+                type="number"
+                value="124"
+                min="20"
+                max="2000"
+                step="any"
+                required
+            /></label>
+            <label
+              >Форма k<input id="gammaK" type="number" min=".5" max="20" step="any" value="2" required
+            /></label>
+          </div>
+          <div class="gammaMeta">
+            <span>15–10 000 мкм</span><button class="link" id="applyPsd" type="submit">Применить</button>
+          </div>
+        </form>
+        <div id="sizeSummary" aria-live="polite"></div>
+        <div class="microActions">
+          <button id="forces" class="link">Гравитация и поток</button
+          ><button id="attenuation" class="link">Ослабление</button>
+        </div>
+        <div class="row">
+          <label for="pointing">Наклон вдоль орбиты</label><output id="pointingValue"></output>
+        </div>
+        <input type="range" min="0" max="10" step=".1" value="3" id="pointing" />
+        <div class="ticks">
+          <button id="nadir" class="link">Надир · 0°</button><button id="standardTilt" class="link"></button>
+        </div>
+        <div class="row">
+          <label for="scan">Угол сканирования</label>
+          <span class="scanNumber"
+            ><input
+              id="scanNumber"
+              aria-label="Поперечный угол сканирования в градусах"
+              type="number"
+              step=".001"
+              min="-10"
+              max="10"
+              value="0"
+            />°</span
+          >
+        </div>
+        <input type="range" min="-10" max="10" step=".001" id="scan" value="0" />
+        <div class="ticks">
+          <span>−10°</span><button id="centerScan" class="link">Поперёк · 0°</button><span>+10°</span>
+        </div>
+        <div class="scanSummary">
+          <span>От надира <b id="totalAngle"></b></span><span>У облака <b id="localAngle"></b></span>
+          <span>Сдвиг поперёк орбиты <b id="scanOffset"></b></span>
+          <small>Модельный поворот. Проба следует за пятном.</small>
+        </div>
+        <div id="alignmentPanel" hidden>
+          <div class="row">
+            <label for="aligned">Доля пластинок</label><output id="alignedValue"></output>
+          </div>
+          <input type="range" min="0" max="100" step="1" value="10" id="aligned" />
+          <div class="row"><label for="sigma">Разброс по оси σ</label><output id="sigmaValue"></output></div>
+          <input type="range" min="0.05" max="5" step=".05" value=".5" id="sigma" />
+          <p>Доля среди одиночных пластинок 100–3000 мкм. Сценарий задаётся вручную.</p>
+          <div id="plateCount"></div>
+          <button class="link" id="inspectPlate" hidden>Показать пластинку в пробе</button>
+        </div>
+        <div id="weather"></div>
+        <button id="probeControl" class="outline">
+          <i data-icon="slice"></i>Положение пробы<span id="offset"></span>
+        </button>
+        <button class="primary" id="shuffle"><i data-icon="shuffle"></i>Другой участок</button>
+      </aside>
+      <article>
+        <section class="card visual">
+          <div id="stage">
+            <canvas id="sky" aria-hidden="true"></canvas>
+            <canvas
+              id="space"
+              tabindex="0"
+              aria-label="Пучок и частицы облака. Для вращения перетащите сцену или используйте стрелки."
+            ></canvas>
+            <div class="switch" role="group" aria-label="Вид">
+              <button data-mode="volume" aria-pressed="true"><i data-icon="cube"></i>Объём</button
+              ><button data-mode="slice" aria-pressed="false"><i data-icon="slice"></i>Сечение</button
+              ><button data-mode="patch" aria-pressed="false"><i data-icon="crystal"></i>Кристаллы</button>
+            </div>
+            <button id="fullscreen" class="icon glass" title="Развернуть сцену" aria-label="Развернуть сцену">
+              <i data-icon="expand"></i>
+            </button>
+            <div class="zoom glass">
+              <button class="icon" id="plus" title="Приблизить" aria-label="Приблизить">
+                <i data-icon="plus"></i></button
+              ><button class="icon" id="minus" title="Отдалить" aria-label="Отдалить">
+                <i data-icon="minus"></i></button
+              ><button class="icon" id="home" title="Исходный ракурс" aria-label="Исходный ракурс">
+                <i data-icon="home"></i>
+              </button>
+            </div>
+            <div id="status" role="status">Загрузка участка…</div>
+            <div class="legend">
+              <span><em></em><span id="legend">Пучок</span></span
+              ><label><input id="fov" type="checkbox" checked /><span id="fovText">Поле приёма</span></label>
+            </div>
+            <span id="help">Перетащите для вращения</span>
+          </div>
+          <div id="metrics"></div>
+        </section>
+        <section class="card optics" id="optics">
+          <div class="detailhead">
+            <h2>Плоская волна</h2>
+            <button id="explain" class="plain icon" aria-label="Критерии плоской волны">
+              <i data-icon="info"></i></button
+            ><span id="ok"></span>
+          </div>
+          <div class="numbers">
+            <button id="particle" title="Показать выбранный кристалл">
+              <canvas id="mini" width="164" height="126"></canvas
+              ><span><b id="habit">Кристалл</b><small id="pid"></small></span>
+            </button>
+            <div id="checks"></div>
+          </div>
+          <button
+            id="motionStrip"
+            class="motionStrip"
+            title="Открыть баланс сил выбранного кристалла"
+          ></button>
+        </section>
+      </article>
+      <section id="scattering" hidden>
+        <section class="card controls">
+          <div class="sectionLine">
+            <h2>Рассеяние и перенос</h2>
+            <a class="link" href="/scice" id="scatterScice">Подбор ScIce ↗</a
+            ><a class="link" href="/turbulence">Турбулентность ↗</a
+            ><a class="link exampleLink" href="/examples/" target="_blank" rel="noopener"
+              >Примеры расчётов ↗</a
+            >
+            <button id="scatterHelp" class="link">
+              <span id="engineName">MBS-fast</span> <i data-icon="info"></i>
+            </button>
+          </div>
+          <div class="runLine">
+            <div class="scope" role="group" aria-label="Размер выборки">
+              <button data-scope="crystal" aria-pressed="false">Кристалл</button>
+              <button data-scope="patch" aria-pressed="true">Проба</button>
+              <button data-scope="beam" aria-pressed="false">Пучок</button>
+            </div>
+            <label class="speedControl">
+              <select id="accuracy" aria-label="Режим трассировки">
+                <option value="full">Полный</option>
+                <option value="fast">Быстрый</option>
+              </select>
+            </label>
+            <label id="sizeControl" hidden>
+              <select
+                id="sampleSize"
+                aria-label="Число представителей в пучке"
+                title="Число представителей в пучке"
+              >
+                <option value="1000">1 000</option>
+                <option value="3000">3 000</option>
+                <option value="6000">6 000</option>
+                <option value="12000" selected>12 000</option>
+              </select>
+            </label>
+            <label
+              >Глубина
+              <select id="bounces" aria-label="Глубина трассировки">
+                <option>0</option>
+                <option>1</option>
+                <option>2</option>
+                <option>3</option>
+                <option>4</option>
+                <option>6</option>
+                <option selected>8</option>
+                <option>10</option>
+                <option>12</option>
+              </select></label
+            >
+            <button class="primary" id="runScatter">Рассчитать</button>
+          </div>
+          <div id="samplingRow" hidden>
+            <div class="sectionLine">
+              <span>Выборка</span>
+              <div id="sampling" role="group" aria-label="Метод выборки">
+                <button data-sampler="uniform" aria-pressed="false">Обычная</button>
+                <button data-sampler="orientation" aria-pressed="false">Ориентации</button>
+                <button data-sampler="guided" aria-pressed="true">Комбинированная</button>
+              </div>
+              <span id="sampleDetails"></span>
+              <button id="compareSamples" class="link">Сравнить методы</button>
+              <button id="openStudy" class="link">Подобрать параметры</button>
+            </div>
+          </div>
+          <div class="sectionLine" id="runState">
+            <span id="target"></span><span id="origin" role="status"></span>
+          </div>
+          <div id="speedHint" hidden></div>
+          <progress id="scatterProgress" hidden></progress>
+        </section>
+        <div id="blank" class="card">
+          <i data-icon="wave"></i>
+          <h2 id="blankTitle"></h2>
+          <p id="blankInfo"></p>
+        </div>
+        <div id="measured" hidden>
+          <div class="card" id="receiving"></div>
+          <a hidden id="currentScice" class="link" href="/scice">Подобрать смесь ScIce по этому пучку ↗</a>
+          <section class="card" id="transferPanel" hidden></section>
+          <div class="scGrid">
+            <section class="card chartPane">
+              <div class="sectionLine">
+                <h2 id="curveTitle"></h2>
+                <span id="cursorValue"></span>
+              </div>
+              <div class="plot">
+                <canvas
+                  id="curve"
+                  tabindex="0"
+                  aria-label="График. Выберите значение мышью или стрелками"
+                ></canvas>
+              </div>
+              <div id="chartNote"></div>
+            </section>
+            <section class="card matrixPane">
+              <div class="sectionLine">
+                <h2>Матрица Мюллера</h2>
+                <span id="angle"></span>
+              </div>
+              <div id="mueller"></div>
+              <div class="sectionLine">
+                <button class="link" id="units"></button><button class="link" id="back">Назад к 180°</button>
+              </div>
+            </section>
+          </div>
+          <div class="scGrid">
+            <section class="card rankPane">
+              <div class="sectionLine">
+                <h2>Вклад в сигнал</h2>
+                <span id="rankNote"></span>
+              </div>
+              <div id="ranking"></div>
+            </section>
+            <section class="card signalPane">
+              <div class="sectionLine">
+                <h2>Приём на 180°</h2>
+                <button class="plain icon" id="readSignal" aria-label="Модель приёма">
+                  <i data-icon="info"></i>
+                </button>
+              </div>
+              <div id="signals"></div>
+            </section>
+          </div>
+          <div id="precision" class="scGrid" hidden>
+            <section class="card chartPane">
+              <div class="sectionLine">
+                <h2>Сходимость сигнала</h2>
+                <span id="sampleReadout"></span>
+              </div>
+              <div class="plot">
+                <canvas
+                  id="samplePlot"
+                  tabindex="0"
+                  aria-label="Зависимость оценки от числа представителей. Выберите объём выборки мышью или стрелками"
+                ></canvas>
+              </div>
+              <div class="sampleLegend">
+                <span>Доля импульса ± 1 ст. ошибка</span><span>Число представителей</span>
+              </div>
+            </section>
+            <section class="card">
+              <div class="sectionLine">
+                <h2>Статистика выборки</h2>
+                <button class="link" id="samplingHelp">Как читать</button>
+              </div>
+              <div id="samplingStats"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer><span id="summary"></span><span id="footnote">Освещение до первого рассеяния</span></footer>
+    <dialog id="modal">
+      <div class="dialogtitle">
+        <h2 id="modalTitle"></h2>
+        <button id="close" class="icon plain" aria-label="Закрыть"><i data-icon="close"></i></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+  </body>
+</html>

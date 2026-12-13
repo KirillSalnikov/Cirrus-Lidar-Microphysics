@@ -1,0 +1,169 @@
+#response,
+#profile {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+#response {
+  aspect-ratio: 620/266;
+}
+#profile {
+  aspect-ratio: 620/224;
+}
+#response text,
+#profile text {
+  font: 13px system-ui;
+}
+#legend,
+.detailLinks {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+#legend {
+  color: var(--muted);
+}
+#legend span:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--cyan);
+  border-radius: 100%;
+  margin-right: 7px;
+}
+#legend span + span:before {
+  background: #ffbf70;
+  width: 18px;
+  height: 3px;
+  border-radius: 1px;
+  vertical-align: middle;
+}
+#gain {
+  font-size: clamp(28px, 3vw, 38px);
+}
+#change {
+  color: var(--muted);
+  margin: 3px 0 15px;
+}
+#oneTrial {
+  margin: 4px 0;
+}
+#run,
+#angle {
+  color: var(--cyan);
+}
+.levels {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-left: 10%;
+}
+#conePick {
+  margin: 0;
+}
+.levels button {
+  padding: 7px 0;
+  font-size: 14px;
+}
+#cone {
+  scroll-margin: 12px;
+}
+#cone .heading a {
+  font-size: 14px;
+}
+#cone .info a {
+  font-size: 14px;
+}
+#cone .info b {
+  font-size: 19px;
+  color: var(--cyan);
+}
+.line b {
+  text-align: right;
+  color: #e8f4ff;
+  font-weight: 500;
+}
+.slider {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  margin: 12px 0 16px;
+}
+input[type="range"] {
+  margin: 4px 0 0;
+  height: 22px;
+}
+.model {
+  color: #efc28a;
+  line-height: 1.55;
+  margin: 16px 0 0;
+}
+#difference {
+  margin: 10px 0 15px;
+}
+#contribution {
+  margin: 14px 0 0;
+}
+#check {
+  margin-bottom: 12px;
+}
+#cone .info #check b {
+  font-size: 14px;
+  color: #e8f4ff;
+}
+.curveHeading {
+  margin-top: 14px;
+  font-size: 14px;
+}
+.info .line {
+  padding: 8px 0;
+}
+#coneTrial,
+.detailLinks a {
+  font-size: 14px;
+}
+#cone .cols {
+  grid-template-columns: 1.55fr 1fr;
+}
+#case {
+  letter-spacing: 0.95px;
+}
+#response,
+#profile {
+  overflow: visible;
+}
+@media (max-width: 940px) {
+  #cone .cols {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  #response {
+    aspect-ratio: 350/252;
+  }
+  #profile {
+    aspect-ratio: 350/206;
+  }
+  #response text,
+  #profile text {
+    font-size: 11px;
+  }
+  .levels {
+    margin-left: 14%;
+  }
+  .levels button {
+    font-size: 12px;
+  }
+  #legend {
+    font-size: 12px;
+    gap: 11px;
+  }
+  #cone .info b {
+    font-size: 16px;
+  }
+  .model {
+    font-size: 14px;
+  }
+}

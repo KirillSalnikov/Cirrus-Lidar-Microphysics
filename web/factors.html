@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cirrus Lab · Что влияет на обратное рассеяние</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/factors.css" />
+    <script type="module" src="/factors.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="/" class="brand"><img src="/logo.svg" width="32" height="32" alt="" /> Cirrus <b>Lab</b></a>
+        <a href="/?example=fast-guided#beam">Исходный пучок</a
+        ><a href="/factors.csv" download>Данные CSV ↓</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <small
+          >EARTHCARE / ATLID &nbsp; · &nbsp; VERIFY2 &nbsp; · &nbsp; 355 нм &nbsp; · &nbsp; 35 мДж &nbsp; ·
+          &nbsp; 10 м</small
+        >
+        <h1>Что усиливает обратное рассеяние?</h1>
+        <p>
+          При штатном угле 3° особенно важна форма кристаллов. В надир даже небольшая доля почти
+          горизонтальных пластинок может дать сильный зеркальный возврат.
+        </p>
+      </div>
+      <section class="panel">
+        <div class="heading">
+          <h2>Пластинки и угол наблюдения</h2>
+          <a id="openCloud" href="/?example=horizontal#beam">Открыть в модели ↗</a>
+        </div>
+        <div class="cols">
+          <div>
+            <div class="controls">
+              <label
+                >Разброс σ
+                <select id="sigma">
+                  <option value="0.1">0,1°</option>
+                  <option value="0.5" selected>0,5°</option>
+                  <option value="1">1°</option>
+                  <option value="2">2°</option>
+                </select></label
+              >
+              <label class="slider"
+                ><span>Доля ориентированных <output id="f"></output></span
+                ><input id="aligned" type="range" min="0" max="100" step="1" value="10"
+              /></label>
+            </div>
+            <div id="chNote"></div>
+            <div id="graph" role="img"></div>
+            <div class="angleCaption">Угол от надира на спутнике</div>
+            <div id="angles" role="group" aria-label="Выберите угол наблюдения"></div>
+          </div>
+          <div class="info" aria-live="polite">
+            <div id="view"></div>
+            <strong id="gain"></strong>
+            <p id="change"></p>
+            <div id="stats"></div>
+          </div>
+        </div>
+        <p class="note">
+          Модель ориентирует долю одиночных пластинок размером 100–3000 мкм. Они составляют 2,27% всех частиц
+          слоя. σ характеризует наклон по каждой из двух осей. На графике точки соответствуют рассчитанным
+          углам. Пунктир показывает изотропный уровень.
+        </p>
+      </section>
+      <section class="pair">
+        <div class="panel">
+          <h2>Что даёт изменение на 10%?</h2>
+          <p>Сравнение с исходной смесью на глубине 8. Каждая строка меняет один параметр.</p>
+          <div id="effects"></div>
+          <p class="note">
+            В двух опытах 10% исходной смеси заменяются выбранной формой при том же спектре размеров. В опытах
+            с наклоном берётся 10% подходящих пластинок, σ = 0,5°. Знаки ± показывают одну стандартную ошибку
+            изменения в процентных пунктах.
+          </p>
+        </div>
+        <div class="panel">
+          <h2>Что меняет форма кристалла?</h2>
+          <p>
+            Расчёт для слоёв из кристаллов одной формы. Угол 3°, глубина 8, одинаковые размеры и повороты.
+          </p>
+          <div class="buttons" role="group" aria-label="Основа сравнения">
+            <button id="number" aria-pressed="true">Равное число</button
+            ><button id="mass" aria-pressed="false">Равная масса льда</button>
+          </div>
+          <div id="shapes" class="scroll"></div>
+          <p id="shapeNote" class="note"></p>
+        </div>
+      </section>
+      <section class="pair">
+        <div class="panel">
+          <h2>Сколько отражений учитывать?</h2>
+          <p>
+            В исходной смеси самая большая прибавка приходится на переход с глубины 2 на 3. Промежуток 8–12
+            даёт ещё 10,3%.
+          </p>
+          <div id="depth" class="scroll"></div>
+          <details>
+            <summary>Пути внутри пластинок и столбиков</summary>
+            <div id="paths" class="scroll"></div>
+            <p class="note">
+              Значения в фотонах за импульс для двух слоёв с одинаковой концентрацией. При глубине 3 впервые
+              допускается выход после двух внутренних отражений.
+            </p>
+          </details>
+          <p class="note">
+            В выпуклой призме при глубине d ≥ 1 вышедший после преломления путь может иметь до d − 1
+            внутренних отражений. Для сложных форм возможны повторные попадания на другие грани. Из-за
+            интерференции разность сумм не даёт отдельную интенсивность каждого пути.
+          </p>
+        </div>
+        <div class="panel">
+          <h2>Сколько частиц считать?</h2>
+          <p id="density"></p>
+          <div id="sampling" class="scroll"></div>
+          <details>
+            <summary>Сигнал при разной концентрации</summary>
+            <div id="concentration" class="scroll"></div>
+          </details>
+          <p>
+            В этом запуске 12 000 представителей дали оценку с относительной стандартной ошибкой около 4,4%.
+            Редкие яркие отражения могут увеличить ошибку в другой выборке.
+          </p>
+          <h3>Контроль на глубине 12</h3>
+          <div id="check"></div>
+        </div>
+      </section>
+      <section class="panel details">
+        <h2>Как читать числа</h2>
+        <div id="checks" class="scroll"></div>
+        <p>
+          Показано ожидаемое число фотонов на идеальной апертуре за импульс для одного 10-метрового отрезка.
+          Деполяризация δ = I⊥ / I∥. Модель учитывает однократное рассеяние на частицах, без потерь на пути и
+          в приёмнике. Значения δ могут меняться при тех же суммарных интенсивностях.
+        </p>
+        <p>
+          В таблице приведены результаты при σ = 0,5° для 10% подходящих пластинок и ошибки Монте-Карло
+          прямого расчёта. Для угловых сравнений подходящие пластинки рассчитаны отдельно по 12 000
+          представителям с весами по размеру. Остальная смесь одинакова в каждой паре. Поэтому базовая оценка
+          в угловом опыте немного отличается от прямого расчёта целого пучка в приложении. Глубина 12 служит
+          контрольной точкой. Погрешность модели и сходимость по всем путям здесь не оценены.
+        </p>
+        <p>
+          При −45,16 °C в этом слое выраженная ориентация маловероятна по
+          <a href="https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2009JD012365"
+            >наблюдениям CALIPSO</a
+          >. Форма распределения и доля ориентированных частиц задаются для проверки чувствительности. См.
+          также <a href="https://doi.org/10.1175/JAS-D-19-0031.1">моделирование ориентированных пластинок</a>.
+        </p>
+        <div class="links">
+          <a href="/?example=horizontal&amp;aligned=1">Посмотреть пластинки в облаке ↗</a
+          ><a href="/factors.json" download>Результаты JSON ↓</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

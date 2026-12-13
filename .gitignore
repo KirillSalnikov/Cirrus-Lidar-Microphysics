@@ -1,0 +1,15 @@
+.venv*/
+.ruff_cache/
+__pycache__/
+.pytest_cache/
+data/raw/
+*.part
+*.npy
+
+.cirrus-build/
+.cirrus-cache/
+
+# Local distribution bundles. The web app uses the individual ZIPs in results/.
+/cirrus.zip
+/cirrus.tmp.zip
+/verify2-examples.zip

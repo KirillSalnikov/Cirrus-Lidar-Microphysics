@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cirrus Lab · Подбор микрофизики в ScIce</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/factors.css" />
+    <link rel="stylesheet" href="/scice.css" />
+    <script type="module" src="/scice.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="/" class="brand"><img src="/logo.svg" width="32" height="32" alt="" /> Cirrus <b>Lab</b></a>
+        <a href="/">К облаку ↗</a><a href="/scice.csv" download="scice-fits.csv">Все опыты · CSV ↓</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <small>SCICE-2025 &nbsp; / &nbsp; 355 · 532 · 1064 НМ</small>
+        <h1>Из оптики в микрофизику</h1>
+        <p>
+          Какие размеры и доли форм воспроизводят сигнал? Сравните подбор по пролётам EarthCARE с
+          восстановлением облака, для которого известны исходные параметры.
+        </p>
+      </div>
+      <section class="panel source">
+        <label for="preset">Источник</label
+        ><select id="preset" disabled></select
+        ><span id="origin"></span>
+        <div id="custom" hidden></div>
+        <p role="status" id="status">Загружаем данные…</p>
+      </section>
+      <div id="report" hidden>
+        <section class="panel" id="comparison">
+          <div class="heading">
+            <h2>Что даёт каждый параметр</h2>
+            <div class="legend"><i></i>Подбор <i></i><span id="testLabel">Вне подбора</span></div>
+          </div>
+          <div class="layout">
+            <div>
+              <div id="rows"></div>
+              <p class="note">
+                Выберите строку, чтобы загрузить её параметры. Длина полосы показывает среднюю абсолютную
+                относительную ошибку (MAPE). Базовый спектр имеет D₅₀ = 100 мкм, k = 2 и по 20% каждой формы.
+              </p>
+            </div>
+            <div class="inset">
+              <small id="metricTitle"></small>
+              <div id="mainResult"></div>
+              <p id="interpret"></p>
+              <div id="checks"></div>
+            </div>
+          </div>
+          <p id="validation" class="note"></p>
+        </section>
+        <section class="panel" id="editor">
+          <div class="heading">
+            <h2>Параметры смеси</h2>
+            <div class="action">
+              <select id="mode" aria-label="Что подбирать"></select
+              ><button id="optimize">Подобрать</button>
+            </div>
+          </div>
+          <div class="layout">
+            <div>
+              <div id="sizes" class="numbers"></div>
+              <div class="slider">
+                <label for="dSlide">Медиана по числу D₅₀, мкм</label
+                ><input id="dSlide" type="range" min="0" max="1000" step="1" />
+              </div>
+              <div class="slider">
+                <label for="kSlide">Форма гамма-распределения k</label
+                ><input id="kSlide" type="range" min="0" max="1000" step="1" />
+              </div>
+              <svg
+                id="cdf"
+                viewBox="0 0 500 196"
+                role="img"
+                aria-label="Накопленная доля частиц по размеру"
+              ></svg>
+              <div class="legend"><i></i>Гамма <i id="refSwatch"></i><span id="refName"></span></div>
+              <div id="quantiles"></div>
+            </div>
+            <div>
+              <div class="mixHead"><b>Доли по числу</b><button id="equal">Поровну</button></div>
+              <div id="mix"></div>
+              <div id="shares"></div>
+              <p class="note">
+                При изменении доли одной формы остальные перераспределяются пропорционально. Четыре
+                неправильные геометрии ScIce равновероятны.
+              </p>
+            </div>
+          </div>
+          <div class="links">
+            <a id="transfer">Открыть D₅₀ и k в генераторе ↗</a
+            ><a id="sample" download="scice-particles.csv">12 000 частиц смеси · CSV ↓</a
+            ><button id="save">Мой расчёт · JSON ↓</button>
+          </div>
+          <p class="note">
+            В файле частиц используются выбранные доли ScIce и случайные ориентации, усреднённые базой.
+            Генератор сеток MBS-fast сохраняет свои восемь семейств PHIPS. Из этого окна в него переходят
+            только параметры размера.
+          </p>
+        </section>
+        <section class="panel">
+          <div class="heading">
+            <h2>Проверка выбранной смеси</h2>
+            <div id="summary" aria-live="polite"></div>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Величина</th>
+                  <th>Цель</th>
+                  <th>ScIce</th>
+                  <th>Отклонение</th>
+                </tr>
+              </thead>
+              <tbody id="metrics"></tbody>
+            </table>
+          </div>
+          <div id="holdout"></div>
+          <h3>Прогноз одночастичной оптики</h3>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>λ, нм</th>
+                  <th>α, км⁻¹</th>
+                  <th>β, км⁻¹ ср⁻¹</th>
+                  <th>S, ср</th>
+                  <th>δ, %</th>
+                </tr>
+              </thead>
+              <tbody id="bands"></tbody>
+            </table>
+          </div>
+          <p class="note">
+            В спектральной таблице α вычислена по Cext. Для сравнения с геометрической экстинкцией
+            используется удвоенная площадь проекции. Деполяризация и лидарное отношение рассчитаны после
+            суммирования сечений.
+          </p>
+        </section>
+        <section class="panel" id="stability">
+          <h2 id="stabilityHeading"></h2>
+          <div id="uncertainty"></div>
+        </section>
+        <section class="panel details">
+          <h2>Границы интерпретации</h2>
+          <p>
+            Во всех опытах концентрация известна. Ищем одну общую гамму максимального размера в пределах 15–10
+            000 мкм и пять долей, постоянных по размеру. Чем меньше k, тем шире распределение при той же
+            медиане. Минимизируем сумму квадратов логарифмов отношений модели к цели с равными весами.
+            Отдельно показываем MAPE, поэтому порядок моделей по этим двум критериям иногда различается.
+          </p>
+          <p>
+            В ScIce рассматриваются случайные ориентации и обратное направление 180°. Сравнение ведётся по
+            объёмным характеристикам без многократного рассеяния, зеркальной ориентации и аппаратной функции.
+            Размеры зонда FAAM — двумерные. Для графика и варианта «Зонд + смесь» использована приближённая
+            поправка ×1,25 без калибровки по ледности. Приборы и модели формы различаются.
+          </p>
+          <div class="links">
+            <a href="https://zenodo.org/records/15144868">Konoshonkin и др. · ScIce-2025 ↗</a
+            ><a href="https://zenodo.org/records/22043988">Hogan и др. · EarthCARE и FAAM ↗</a
+            ><a href="/scice.json" download>Результаты · JSON ↓</a>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>
