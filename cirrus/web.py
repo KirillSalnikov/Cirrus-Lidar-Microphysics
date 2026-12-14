@@ -9,6 +9,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 import numpy as np
 
 from .evolution_web import Experiments
+from .forms import forms_catalog, inspect_form
+from .presets import settings_preview
 from .lidar import (
     N_MACRO,
     ROOT,
@@ -30,6 +32,18 @@ JOBS = Jobs()
 EVOLUTION = Experiments()
 PARCELS = ParcelJobs()
 ASSETS = {
+    "/forms": ("forms.html", "text/html"),
+    "/forms.js": ("forms.js", "text/javascript"),
+    "/forms.css": ("forms.css", "text/css"),
+    "/crystal.js": ("crystal.js", "text/javascript"),
+    "/crystal.css": ("crystal.css", "text/css"),
+    "/raster.js": ("raster.js", "text/javascript"),
+    "/physics.js": ("physics.js", "text/javascript"),
+    "/settings.js": ("settings.js", "text/javascript"),
+    "/settings.css": ("settings.css", "text/css"),
+    "/guidance.js": ("guidance.js", "text/javascript"),
+    "/help.js": ("help.js", "text/javascript"),
+    "/help.css": ("help.css", "text/css"),
     "/parcel": ("parcel.html", "text/html"),
     "/parcel.js": ("parcel.js", "text/javascript"),
     "/gap.js": ("gap.js", "text/javascript"),
@@ -139,7 +153,13 @@ def response(path, query):
     if path in ("/validation.json", "/validation.csv"):
         kind = "application/json" if path.endswith(".json") else "text/csv"
         return kind + "; charset=utf-8", (ROOT / "results/scatter" / path[1:]).read_bytes()
-    if path == "/api/catalog":
+    if path == "/api/forms":
+        data = forms_catalog()
+    elif path == "/api/form":
+        data = inspect_form(query)
+    elif path == "/api/initial":
+        data = settings_preview(query)
+    elif path == "/api/catalog":
         data = catalog()
         data["solver"] = solver_info()
     elif path.startswith("/api/scatter/"):

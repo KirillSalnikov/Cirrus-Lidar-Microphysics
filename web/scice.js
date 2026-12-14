@@ -1,3 +1,4 @@
+import { guideControls } from "./guidance.js";
 const $ = (id) => document.getElementById(id);
 const fmt = (x, n = 4) => Number(x).toLocaleString("ru-RU", { maximumSignificantDigits: n });
 const pc = (x) => (Math.abs(x) < 0.00001 ? "≈0%" : fmt(100 * x, 3) + "%");
@@ -359,6 +360,8 @@ async function start() {
  <input aria-label="${h}, %" type="range" min="0" max="100" step=".1" id="range${i}" style="accent-color:${colors[i]}"/>`,
     )
     .join("");
+  for (const k of custom) $(k).value = k === "n" ? cases.verify2.n / 1000 : cases.verify2.target[k];
+  guideControls();
   for (const k of ["median", "k", ...custom])
     $(k).oninput = () => {
       syncInputs();

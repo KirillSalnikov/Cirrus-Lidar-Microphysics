@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Формы кристаллов · Cirrus Lab</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/evolution.css" />
+    <link rel="stylesheet" href="/help.css" />
+    <link rel="stylesheet" href="/settings.css" />
+    <link rel="stylesheet" href="/crystal.css" />
+    <link rel="stylesheet" href="/forms.css" />
+    <script type="module" src="/forms.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="/"
+          ><img src="/logo.svg" alt="" width="34" height="34" /><b>Cirrus <span>Lab</span></b></a
+        >
+        <nav aria-label="Режим работы">
+          <a href="/">Облако</a>
+          <a href="/evolution" id="column">Эволюция</a>
+          <a href="/parcel" id="parcel">Облако 3D</a>
+          <a href="/forms" aria-current="page">Формы</a>
+          <a href="/#beam">Рассеяние</a>
+        </nav>
+        <div class="actions">
+          <button type="button" id="method">Методика</button>
+          <button class="outline" type="button" id="share" disabled>Скопировать ссылку</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Формы кристаллов</h1>
+        <div class="browse">
+          <button type="button" id="prev" aria-label="Предыдущая форма" title="Предыдущая форма">←</button>
+          <span id="position">1 / 8</span>
+          <button type="button" id="next" aria-label="Следующая форма" title="Следующая форма">→</button>
+        </div>
+      </div>
+      <div id="gallery" role="group" aria-label="Выберите семейство"></div>
+      <p class="hint" id="importNote" hidden></p>
+      <p id="issue" role="alert" hidden></p>
+      <div class="lab" hidden id="lab">
+        <div class="sample">
+          <div class="observationWrap">
+            <section class="card observation" aria-labelledby="name">
+              <div class="head">
+                <h2 id="name">Кристалл</h2>
+                <span id="phase" class="badge" role="status">Загрузка…</span>
+              </div>
+              <p id="description"></p>
+              <a class="link editLink" href="#editor">Изменить параметры ↓</a>
+              <div id="model"></div>
+              <div class="readings" id="readings"></div>
+            </section>
+          </div>
+          <section class="card calculation" aria-label="Расчётные свойства">
+            <h2>Свойства кристалла</h2>
+            <div class="params" id="properties"></div>
+            <p class="hint" id="qualifier"></p>
+          </section>
+        </div>
+        <section class="card editor" id="editor" aria-label="Параметры отдельного кристалла">
+          <div class="head">
+            <h2>Параметры</h2>
+            <a class="link editLink" href="#model">К модели ↑</a>
+            <button class="link" id="reset" type="button">Сбросить</button>
+          </div>
+          <p class="hint">Изменения сразу видны на модели. Расчёты облака сохраняются без изменений.</p>
+          <form id="form">
+            <details open>
+              <summary>Размер и пропорции</summary>
+              <div class="controls" id="geometry"></div>
+            </details>
+            <details open id="conditions">
+              <summary>Воздух и оседание</summary>
+              <div class="controls" id="air"></div>
+            </details>
+            <details id="kinetics">
+              <summary>Рост граней</summary>
+              <div class="controls" id="growth"></div>
+              <p class="hint">
+                В режиме «Рост» цвет показывает скорость по нормали к поверхности. Её знак меняется при
+                переходе через RHᵢ = 100 %.
+              </p>
+            </details>
+            <details id="surface">
+              <summary>Рельеф и сборка</summary>
+              <div class="controls" id="texture"></div>
+              <p class="hint">
+                При изменении геометрии масса сохраняется. Хорда и площадь поверхности пересчитываются по
+                новой сетке.
+              </p>
+            </details>
+          </form>
+          <a class="link editLink returnView" href="#model">К модели ↑</a>
+        </section>
+      </div>
+      <p role="status" id="progressNote">Загружаем восемь семейств…</p>
+    </main>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <div class="head">
+        <h2 id="guideTitle">Как читать модель</h2>
+        <button class="link" id="close" type="button">Закрыть</button>
+      </div>
+      <p>
+        Каждый образец строится тем же алгоритмом, что и частицы облака. У всех миниатюр один исходный размер
+        300 мкм. Крупный вид автоматически масштабируется, длину показывает линейка в мкм.
+      </p>
+      <p>
+        «Лёд» показывает геометрию с условным освещением. «Сетка» выводит треугольники. «Срез» удаляет ближнюю
+        половину вдоль направления взгляда. Оранжевый цвет показывает лёд в плоскости через центр масс.
+      </p>
+      <p>
+        В режиме «Грани» цвет показывает вес базальной кинетики от 0 до 100 %. Это квадрат проекции нормали на
+        локальную ось. У наклонных участков возможны промежуточные значения.
+      </p>
+      <p>
+        «Рост» показывает мгновенную скорость поверхности при заданных условиях вдали от частицы. Диффузия
+        рассчитана методом граничных элементов с теплотой фазового перехода и кинетикой присоединения пара.
+        Положительные значения соответствуют осаждению пара, отрицательные — сублимации. В режиме «σ» цвет
+        показывает пересыщение у поверхности льда. Наведите указатель или нажмите на участок, чтобы увидеть
+        его площадь, скорость и локальное пересыщение.
+      </p>
+      <p>
+        В каждом опыте рассматривается один изолированный кристалл. Для взаимодействия соседей и изменения
+        запасов пара со временем используйте «Облако 3D». Для просмотра конкретной частицы откройте её в пробе
+        и нажмите «Просмотр формы».
+      </p>
+      <p>
+        Модель сохраняет геометрию в OBJ в микрометрах. PNG включает текущий ракурс, масштаб и подписи. Ссылка
+        сохраняет семейство, параметры опыта, масштаб, ракурс и режим отображения.
+      </p>
+    </dialog>
+  </body>
+</html>

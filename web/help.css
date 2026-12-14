@@ -1,0 +1,200 @@
+/* Kept independent of the layout, including native top-layer dialogs. */
+body button.physicalAsk {
+  display: inline-flex;
+  flex: 0 0 21px;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  min-height: 0;
+  min-width: 0;
+  border-radius: 50%;
+  border: 1px solid #456077;
+  background: #142539;
+  color: #b9d1e8;
+  font: 600 12px/1 system-ui;
+  cursor: help;
+  padding: 0;
+  vertical-align: middle;
+  box-shadow: none;
+}
+body button.physicalAsk:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: #80eff1;
+  background: #1a3b4a;
+  border-color: #65dce7;
+}
+body .physicalSr {
+  width: 1px !important;
+  height: 1px !important;
+  position: absolute !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  clip-path: inset(50%);
+  white-space: nowrap !important;
+}
+body .physicalHelp[hidden] {
+  display: none !important;
+}
+body .physicalHelp {
+  position: fixed;
+  inset: auto;
+  z-index: 5000;
+  width: min(321px, calc(100vw - 22px));
+  height: auto;
+  max-height: calc(100dvh - 22px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 14px 16px;
+  color: #dae9f8;
+  background: #182b40;
+  border: 1px solid #466883;
+  border-radius: 12px;
+  box-shadow: 0 16px 42px #02070f88;
+  font:
+    13px/1.53 Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  text-align: left;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+body .physicalHelp strong {
+  display: block;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+body .physicalHelp b {
+  display: block;
+  color: #78e7ed;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 9px 0 3px;
+}
+body .physicalHelp p {
+  color: inherit;
+  font: inherit;
+  margin: 0;
+}
+body .physicalHelp em {
+  display: block;
+  color: #ffca91;
+  font: inherit;
+  margin-top: 8px;
+}
+body .physicalHelp small {
+  display: block;
+  font:
+    12px/1.5 Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: #acc3d8;
+  margin: 9px 0 0;
+}
+@media (pointer: coarse) {
+  body button.physicalAsk {
+    flex-basis: 26px;
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.tipCaption,
+.tipPair {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.tipCaption {
+  vertical-align: middle;
+}
+.tipPair:has(> [hidden]:not(.physicalSr)) {
+  display: none;
+}
+.tipPair:has(#group) {
+  max-width: 100%;
+}
+.tipPair > label:has(#group) {
+  min-width: 0;
+}
+.tipPair:has(#fov) {
+  flex-shrink: 0;
+}
+.tipStack {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.tipStack > button.physicalAsk {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.tipStack > label {
+  display: block;
+}
+.tipStack:has(> .slider) {
+  flex: 1;
+}
+.tipStack > .slider > span {
+  padding-right: 30px;
+}
+#content .entry span.tipCaption {
+  max-width: none;
+  flex-shrink: 1;
+}
+#content .entry > span:has(> .tipCaption) {
+  flex-shrink: 1;
+}
+.runLine .tipPair:has(> .speedControl) {
+  margin-left: auto;
+}
+#seriesCheck .tipPair {
+  flex-wrap: wrap;
+}
+#content .tipPair:has(#trackParticle) {
+  width: 100%;
+  padding-right: 14px;
+}
+#content .tipPair #trackParticle {
+  min-width: 0;
+}
+#custom .tipStack label,
+#sizes .tipStack label,
+.gammaInputs .tipStack label {
+  line-height: 23px;
+}
+#custom .tipStack label input,
+#sizes .tipStack label input {
+  display: block;
+}
+.tipStack:has(.slider) .slider {
+  display: block;
+}
+#custom .tipStack label,
+.gammaInputs .tipStack label {
+  font-size: 12px;
+}
+#custom .tipStack button.physicalAsk,
+.gammaInputs .tipStack button.physicalAsk {
+  top: 1px;
+}
+#custom .tipStack label:has(#geolr),
+#custom .tipStack label:has(#geo) {
+  font-size: 11.5px;
+}
+@media (max-width: 1270px) {
+  .runLine .tipPair:has(> .speedControl) {
+    margin-left: 0;
+  }
+}
+@media (max-width: 365px) {
+  #custom:has(.tipStack) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

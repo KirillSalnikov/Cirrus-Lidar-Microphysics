@@ -1,3 +1,5 @@
+import { openSample } from "./crystal.js";
+import { visibility } from "./raster.js";
 // Orthographic projection with a per-pixel depth test for concave crystals.
 // Keep a panel index for picking. All facets retain their physical values.
 const $ = (id) => document.getElementById(id);
@@ -15,8 +17,6 @@ function raster(ctx, faces, palette, azimuth, elevation, ratio) {
   const { width: w, height: h } = ctx.canvas;
   const buffer = ctx.createImageData(w, h);
   const bytes = buffer.data;
-  const depth = new Float32Array(w * h).fill(-Infinity);
-  const pick = new Int16Array(w * h).fill(-1);
   const ca = Math.cos(azimuth),
     sa = Math.sin(azimuth),
     ce = Math.cos(elevation),
@@ -27,28 +27,11 @@ function raster(ctx, faces, palette, azimuth, elevation, ratio) {
       b = sa * x + ca * y;
     return [w / 2 + scale * a, h / 2 - scale * (ce * b - se * z), scale * (se * b + ce * z)];
   };
-  faces.forEach((face, id) => {
-    const [[ax, ay, az], [bx, by, bz], [cx, cy, cz]] = face.map(rotate);
-    const det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
-    if (Math.abs(det) < 1e-8) return;
-    const minX = Math.max(0, Math.floor(Math.min(ax, bx, cx))),
-      maxX = Math.min(w - 1, Math.ceil(Math.max(ax, bx, cx)));
-    const minY = Math.max(0, Math.floor(Math.min(ay, by, cy))),
-      maxY = Math.min(h - 1, Math.ceil(Math.max(ay, by, cy)));
-    for (let y = minY; y <= maxY; y++) {
-      for (let x = minX; x <= maxX; x++) {
-        const a = ((by - cy) * (x + 0.5 - cx) + (cx - bx) * (y + 0.5 - cy)) / det;
-        const b = ((cy - ay) * (x + 0.5 - cx) + (ax - cx) * (y + 0.5 - cy)) / det;
-        const c = 1 - a - b;
-        if (Math.min(a, b, c) < -1e-8) continue;
-        const z = az * a + bz * b + cz * c,
-          p = y * w + x;
-        if (z <= depth[p]) continue;
-        depth[p] = z;
-        pick[p] = id;
-      }
-    }
-  });
+  const pick = visibility(
+    faces.map((face) => face.map(rotate)),
+    w,
+    h,
+  );
   for (let p = 0; p < pick.length; p++) {
     const id = pick[p];
     if (id === -1) continue;
@@ -92,8 +75,8 @@ function download(v) {
       v.kind,
       i,
       ...face.flat(),
-      v.normal_nm_s[i],
-      v.sigma_pct[i],
+      v.normal_nm_s?.[i],
+      v.sigma_pct?.[i],
       v.basal_fraction[i],
     ].join(","),
   );
@@ -136,7 +119,8 @@ export function crystalInspector({ request, names, row, fmt, signed }) {
     const ratio = 2;
     canvas.width = Math.round(canvas.clientWidth * ratio);
     canvas.height = Math.round(canvas.clientHeight * ratio);
-    const values = v[quantity.value];
+    const values =
+      quantity.value === "basal_fraction" ? v.basal_fraction.map((x) => 100 * x) : v[quantity.value];
     const lo = Math.min(...values),
       hi = Math.max(...values);
     const palette = values.map((x) => colour(hi === lo ? 0.5 : (x - lo) / (hi - lo)));
@@ -168,10 +152,9 @@ export function crystalInspector({ request, names, row, fmt, signed }) {
         ? "Грань " +
           id +
           " · " +
-          signed(v.normal_nm_s[id], 4) +
-          " нм/с · " +
-          signed(v.sigma_pct[id], 5) +
-          " %"
+          (quantity.value === "basal_fraction"
+            ? "базальная кинетика " + fmt(100 * v.basal_fraction[id], 2) + " %"
+            : signed(v.normal_nm_s[id], 4) + " нм/с · " + signed(v.sigma_pct[id], 5) + " %")
         : "Перетащите для поворота. Наведите на грань для чисел.";
   }
   canvas.onpointerdown = (e) => {
@@ -205,6 +188,8 @@ export function crystalInspector({ request, names, row, fmt, signed }) {
     $("surfaceRank").textContent = "№ " + v.ids[i] + " · " + fmt(v.diameters_um[i], 1) + " мкм";
   }
   function show() {
+    for (const option of quantity.options) option.disabled = !v[option.value];
+    if (!v[quantity.value]) quantity.value = "basal_fraction";
     category.replaceChildren();
     v.groups.forEach((n, i) => {
       if (n) category.add(new Option(names[i] + " (" + n + ")", i));
@@ -219,25 +204,34 @@ export function crystalInspector({ request, names, row, fmt, signed }) {
       " с · " +
       fmt(v.z_m, 1) +
       " м · " +
-      (method === "mesh"
-        ? "Мгновенный поток на текущей сетке до ограничения запасом пара на следующем шаге."
-        : "Отдельный расчёт потока на сетке при условиях этого слоя. Для эволюции использована быстрая схема.");
+      (v.flux_error ||
+        (method === "mesh"
+          ? "Мгновенный поток на текущей сетке до ограничения запасом пара на следующем шаге."
+          : method === "off"
+            ? "В опыте рост отключён. Здесь показан возможный поток на поверхности при условиях этого слоя."
+            : "Отдельный расчёт потока на сетке при условиях этого слоя. Для эволюции использована быстрая схема.")) +
+      (v.refined ? " Для расчёта потока сетка дополнительно разбита на треугольники." : "");
     $("surfaceMetrics").innerHTML =
       row("Число треугольников", v.vertices_um.length) +
       row("Наибольшая хорда", fmt(v.chord_um, 2) + " мкм") +
       row("Масса кристалла", fmt(v.mass_kg * 1e12, 4) + " нг") +
-      row("Изменение массы", signed(v.mdot_kg_s * 1e15, 4) + " пг/с") +
-      row("Диффузионная ёмкость", fmt(v.capacitance_um, 2) + " мкм") +
       row("Пересыщение воздуха", signed(v.ambient_sigma_pct, 4) + " %") +
-      row("ΔT льда к воздуху", signed(v.heating_k * 1e3, 4) + " мК");
+      (v.flux_error
+        ? ""
+        : row(
+            method === "off" ? "Возможное изменение массы" : "Изменение массы",
+            signed(v.mdot_kg_s * 1e15, 4) + " пг/с",
+          ) +
+          row("Диффузионная ёмкость", fmt(v.capacitance_um, 2) + " мкм") +
+          row("ΔT льда к воздуху", signed(v.heating_k * 1e3, 4) + " мК"));
     $("surfaceInfo").textContent =
-      "Цвет показывает локальную величину на каждой грани. Положительная скорость означает рост наружу, отрицательная соответствует сублимации. Начальный выбор определяется вкладом группы частиц в ледность. Размеры указаны в системе координат кристалла." +
+      "Цвет показывает локальную величину на каждой грани. Вес базальной кинетики зависит от угла между нормалью и осью кристалла. Начальный выбор определяется вкладом группы частиц в ледность. Размеры указаны в системе координат кристалла." +
       (v.limited_area > 0
         ? " Ограничение знака потока действует на " + fmt(v.limited_area * 100, 3) + " % площади."
         : "");
     $("surfaceHover").textContent = "Перетащите для поворота. Наведите на грань для чисел.";
     $("surfaceBody").hidden = false;
-    $("surfaceExport").disabled = false;
+    $("viewShape").disabled = $("surfaceExport").disabled = false;
     $("surfaceBody").removeAttribute("aria-busy");
     redraw();
   }
@@ -250,7 +244,7 @@ export function crystalInspector({ request, names, row, fmt, signed }) {
       show();
       return;
     }
-    $("surfaceExport").disabled = true;
+    $("viewShape").disabled = $("surfaceExport").disabled = true;
     $("surfaceBody").setAttribute("aria-busy", "true");
     $("surfaceNote").textContent = "Расчёт диффузии на треугольных гранях…";
     try {
@@ -282,6 +276,37 @@ export function crystalInspector({ request, names, row, fmt, signed }) {
     if (v) load(v.kind, v.ids[+choice.value]);
   };
   quantity.onchange = redraw;
+  $("viewShape").onclick = () => {
+    if (!v) return;
+    const data = v;
+    openSample({
+      labels: names,
+      index: 0,
+      flight: $("openForms").dataset.flight,
+      source: "Группа частиц · " + fmt(v.z_m, 1) + " м · " + fmt(v.time_s, 3) + " с",
+      particles: {
+        id: [v.id],
+        kind: [v.kind],
+        diameter_um: [v.diameter_um],
+        aspect: [v.aspect],
+        q: [v.q],
+        mass_kg: [v.mass_kg],
+        growth_ng_s: v.flux_error || method === "off" ? null : [v.mdot_kg_s * 1e12],
+      },
+      parameters: () => ({
+        seed: data.seed,
+        index: data.id,
+        roughness_deg: data.roughness_deg,
+        varied: data.varied,
+        basal: data.basal,
+        prism: data.prism,
+        temperature_k: data.air_temperature_k,
+        pressure_hpa: data.pressure_pa / 100,
+        rhi_pct: data.ambient_sigma_pct + 100,
+      }),
+      read: () => data,
+    });
+  };
   $("surfaceReset").onclick = reset;
   $("surfaceExport").onclick = () => {
     if (v) download(v);
@@ -298,12 +323,6 @@ export function crystalInspector({ request, names, row, fmt, signed }) {
     frame = time;
     layer = height;
     method = growth;
-    box.hidden = !["facets", "mesh"].includes(growth);
-    if (box.hidden) {
-      box.open = false;
-      serial++;
-      return;
-    }
     if (box.open) load();
   };
 }

@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="/app.css" />
     <link rel="stylesheet" href="/scatter.css" />
     <link rel="stylesheet" href="/micro.css" />
+    <link rel="stylesheet" href="/crystal.css" />
+    <link rel="stylesheet" href="/help.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
@@ -18,6 +20,7 @@
           <button id="toCloud" aria-pressed="true"><i data-icon="cloud"></i>Облако</button>
           <a id="toEvolution" href="/evolution">Эволюция</a>
           <a id="open3D" href="/parcel">Облако 3D</a>
+          <a id="openForms" href="/forms">Формы</a>
           <button id="toScatter" aria-pressed="false"><i data-icon="wave"></i>Рассеяние</button>
         </nav>
         <div class="actions">
@@ -29,7 +32,7 @@
       </div>
     </header>
     <main>
-      <aside class="card">
+      <aside class="card" id="beamSettings">
         <div class="heading">
           <i data-icon="tune"></i>
           <h2>Параметры</h2>
@@ -37,161 +40,173 @@
             <i data-icon="reset"></i>
           </button>
         </div>
-        <div class="row">
-          <label for="device">Спутник и лидар</label
-          ><button class="link" id="specs">Все ТТХ<i data-icon="arrow"></i></button>
-        </div>
-        <div class="select">
-          <i data-icon="sat"></i
-          ><select id="device" aria-label="Спутник и лидар"></select
-          ><i data-icon="down"></i>
-        </div>
-        <div class="row"><span>Длина волны</span></div>
-        <div class="channels" id="channels"></div>
-        <div class="row"><label for="divergence">Расходимость</label><output id="theta"></output></div>
-        <input id="divergence" type="range" min="5" max="160" step=".05" value="36" />
-        <div class="ticks">
-          <span>5</span
-          ><button class="link" id="angles" title="Выбрать угол из источников">Из источника</button
-          ><span>160 мкрад</span>
-        </div>
-        <div class="row"><label for="length">Длина участка</label><output id="depth"></output></div>
-        <input id="length" type="range" min=".5" max="150" step=".5" value="10" />
-        <div class="ticks">
-          <span>0,5</span><button id="gate" class="link">Весь интервал</button><span>150 м</span>
-        </div>
-        <hr />
-        <div class="heading">
-          <i data-icon="cloud"></i>
-          <h2>Облако</h2>
-          <a href="/regions" class="link" id="regionsLink">Сходимость ↗</a>
-          <button id="sample" class="link" title="Положение и номер пробы"></button>
-        </div>
-        <div class="select">
-          <select id="case" aria-label="Облачный слой">
-            <option value="verify6">VERIFY6 · 14 янв 2025</option>
-            <option value="verify2">VERIFY2 · 07 ноя 2024</option></select
-          ><i data-icon="down"></i>
-        </div>
-        <div class="row">
-          <label for="cloud">Тип облака</label><a href="/factors" class="link">Анализ факторов ↗</a>
-        </div>
-        <div class="select">
-          <select id="cloud" aria-label="Тип облака">
-            <option value="isotropic">Изотропное</option>
-            <option value="horizontal">Квазигоризонтальные пластинки</option>
-            <option value="dynamic">Вращение в потоке</option></select
-          ><i data-icon="down"></i>
-        </div>
-        <div id="rotationPanel" hidden>
+        <details open class="beamGroup">
+          <summary>Лидар и пучок</summary>
           <div class="row">
-            <label for="rotation_s">Время вращения</label><output id="rotation_sValue"></output>
-          </div>
-          <input type="range" min="0" max="2" step=".01" id="rotation_s" />
-          <div class="row"><label for="shear">Сдвиг ветра</label><output id="shearValue"></output></div>
-          <input type="range" min="-10" max="10" step=".1" id="shear" />
-          <div class="row">
-            <label for="epsilon">Турбулентность ε</label><a href="/turbulence" class="link">Анализ ↗</a>
+            <label for="device">Спутник и лидар</label
+            ><button class="link" id="specs">Все ТТХ<i data-icon="arrow"></i></button>
           </div>
           <div class="select">
-            <select id="epsilon">
-              <option value="0">Без турбулентности</option>
-              <option value="1e-8">10⁻⁸ м²/с³</option>
-              <option value="1e-7">10⁻⁷ м²/с³</option>
-              <option value="1e-6">10⁻⁶ м²/с³</option>
-              <option value="1e-5">10⁻⁵ м²/с³</option>
-              <option value="1e-4">10⁻⁴ м²/с³</option>
-              <option value="1e-3">10⁻³ м²/с³</option>
-              <option value="1e-2">10⁻² м²/с³</option></select
+            <i data-icon="sat"></i
+            ><select id="device" aria-label="Спутник и лидар"></select
             ><i data-icon="down"></i>
           </div>
-          <div id="flowOptions" hidden>
-            <div class="row">
-              <label for="flowSeed">Реализация ветра</label><output id="flowValue"></output>
-            </div>
-            <input type="range" min="0" max="11" step="1" value="0" id="flowSeed" />
-            <div id="flowScales"></div>
+          <div class="row"><span>Длина волны</span></div>
+          <div class="channels" id="channels"></div>
+          <div class="row"><label for="divergence">Расходимость</label><output id="theta"></output></div>
+          <input id="divergence" type="range" min="5" max="160" step=".05" value="36" />
+          <div class="ticks">
+            <span>5</span
+            ><button class="link" id="angles" title="Выбрать угол из источников">Из источника</button
+            ><span>160 мкрад</span>
           </div>
-          <div id="rotationCount"></div>
-          <button class="link" id="rotationPlot">График вращения ↗</button>
-        </div>
-        <div class="row">
-          <label for="sizeMode">Размеры частиц</label><a id="openScice" href="/scice" class="link">ScIce ↗</a
-          ><button id="spectrum" class="link">Спектр ↗</button>
-        </div>
-        <div class="select">
-          <select id="sizeMode">
-            <option value="flight">По данным полёта</option>
-            <option value="gamma">Гамма-распределение</option></select
-          ><i data-icon="down"></i>
-        </div>
-        <form id="gammaForm" hidden>
-          <div class="gammaInputs">
-            <label
-              >Медиана D₅₀, мкм<input
-                id="medianUm"
-                type="number"
-                value="124"
-                min="20"
-                max="2000"
-                step="any"
-                required
-            /></label>
-            <label
-              >Форма k<input id="gammaK" type="number" min=".5" max="20" step="any" value="2" required
-            /></label>
+          <div class="row"><label for="length">Длина участка</label><output id="depth"></output></div>
+          <input id="length" type="range" min=".5" max="150" step=".5" value="10" />
+          <div class="ticks">
+            <span>0,5</span><button id="gate" class="link">Весь интервал</button><span>150 м</span>
           </div>
-          <div class="gammaMeta">
-            <span>15–10 000 мкм</span><button class="link" id="applyPsd" type="submit">Применить</button>
+        </details>
+        <details open class="beamGroup">
+          <summary>Кристаллы и воздух</summary>
+          <div class="heading">
+            <label for="case" id="flightLabel">Пролёт</label>
+            <a href="/regions" class="link" id="regionsLink">Сходимость ↗</a>
+            <button id="sample" class="link" title="Положение и номер пробы"></button>
           </div>
-        </form>
-        <div id="sizeSummary" aria-live="polite"></div>
-        <div class="microActions">
-          <button id="forces" class="link">Гравитация и поток</button
-          ><button id="attenuation" class="link">Ослабление</button>
-        </div>
-        <div class="row">
-          <label for="pointing">Наклон вдоль орбиты</label><output id="pointingValue"></output>
-        </div>
-        <input type="range" min="0" max="10" step=".1" value="3" id="pointing" />
-        <div class="ticks">
-          <button id="nadir" class="link">Надир · 0°</button><button id="standardTilt" class="link"></button>
-        </div>
-        <div class="row">
-          <label for="scan">Угол сканирования</label>
-          <span class="scanNumber"
-            ><input
-              id="scanNumber"
-              aria-label="Поперечный угол сканирования в градусах"
-              type="number"
-              step=".001"
-              min="-10"
-              max="10"
-              value="0"
-            />°</span
-          >
-        </div>
-        <input type="range" min="-10" max="10" step=".001" id="scan" value="0" />
-        <div class="ticks">
-          <span>−10°</span><button id="centerScan" class="link">Поперёк · 0°</button><span>+10°</span>
-        </div>
-        <div class="scanSummary">
-          <span>От надира <b id="totalAngle"></b></span><span>У облака <b id="localAngle"></b></span>
-          <span>Сдвиг поперёк орбиты <b id="scanOffset"></b></span>
-          <small>Модельный поворот. Проба следует за пятном.</small>
-        </div>
-        <div id="alignmentPanel" hidden>
+          <div class="select">
+            <select id="case" aria-label="Облачный слой">
+              <option value="verify6">VERIFY6 · 14 янв 2025</option>
+              <option value="verify2">VERIFY2 · 07 ноя 2024</option></select
+            ><i data-icon="down"></i>
+          </div>
           <div class="row">
-            <label for="aligned">Доля пластинок</label><output id="alignedValue"></output>
+            <label for="cloud">Тип облака</label><a href="/factors" class="link">Анализ факторов ↗</a>
           </div>
-          <input type="range" min="0" max="100" step="1" value="10" id="aligned" />
-          <div class="row"><label for="sigma">Разброс по оси σ</label><output id="sigmaValue"></output></div>
-          <input type="range" min="0.05" max="5" step=".05" value=".5" id="sigma" />
-          <p>Доля среди одиночных пластинок 100–3000 мкм. Сценарий задаётся вручную.</p>
-          <div id="plateCount"></div>
-          <button class="link" id="inspectPlate" hidden>Показать пластинку в пробе</button>
-        </div>
-        <div id="weather"></div>
+          <div class="select">
+            <select id="cloud" aria-label="Тип облака">
+              <option value="isotropic">Изотропное</option>
+              <option value="horizontal">Квазигоризонтальные пластинки</option>
+              <option value="dynamic">Вращение в потоке</option></select
+            ><i data-icon="down"></i>
+          </div>
+          <div id="rotationPanel" hidden>
+            <div class="row">
+              <label for="rotation_s">Время вращения</label><output id="rotation_sValue"></output>
+            </div>
+            <input type="range" min="0" max="2" step=".01" id="rotation_s" />
+            <div class="row"><label for="shear">Сдвиг ветра</label><output id="shearValue"></output></div>
+            <input type="range" min="-10" max="10" step=".1" id="shear" />
+            <div class="row">
+              <label for="epsilon">Турбулентность ε</label><a href="/turbulence" class="link">Анализ ↗</a>
+            </div>
+            <div class="select">
+              <select id="epsilon">
+                <option value="0">Без турбулентности</option>
+                <option value="1e-8">10⁻⁸ м²/с³</option>
+                <option value="1e-7">10⁻⁷ м²/с³</option>
+                <option value="1e-6">10⁻⁶ м²/с³</option>
+                <option value="1e-5">10⁻⁵ м²/с³</option>
+                <option value="1e-4">10⁻⁴ м²/с³</option>
+                <option value="1e-3">10⁻³ м²/с³</option>
+                <option value="1e-2">10⁻² м²/с³</option></select
+              ><i data-icon="down"></i>
+            </div>
+            <div id="flowOptions" hidden>
+              <div class="row">
+                <label for="flowSeed">Реализация ветра</label><output id="flowValue"></output>
+              </div>
+              <input type="range" min="0" max="11" step="1" value="0" id="flowSeed" />
+              <div id="flowScales"></div>
+            </div>
+            <div id="rotationCount"></div>
+            <button class="link" id="rotationPlot">График вращения ↗</button>
+          </div>
+          <div id="alignmentPanel" hidden>
+            <div class="row">
+              <label for="aligned">Доля пластинок</label><output id="alignedValue"></output>
+            </div>
+            <input type="range" min="0" max="100" step="1" value="10" id="aligned" />
+            <div class="row">
+              <label for="sigma">Разброс по оси σ</label><output id="sigmaValue"></output>
+            </div>
+            <input type="range" min="0.05" max="5" step=".05" value=".5" id="sigma" />
+            <p>Доля среди одиночных пластинок 100–3000 мкм. Сценарий задаётся вручную.</p>
+            <div id="plateCount"></div>
+            <button class="link" id="inspectPlate" hidden>Показать пластинку в пробе</button>
+          </div>
+          <div class="row">
+            <label for="sizeMode">Размеры частиц</label
+            ><a id="openScice" href="/scice" class="link">ScIce ↗</a
+            ><button id="spectrum" class="link">Спектр ↗</button>
+          </div>
+          <div class="select">
+            <select id="sizeMode">
+              <option value="flight">По данным полёта</option>
+              <option value="gamma">Гамма-распределение</option></select
+            ><i data-icon="down"></i>
+          </div>
+          <form id="gammaForm" hidden>
+            <div class="gammaInputs">
+              <label
+                >Медиана D₅₀, мкм<input
+                  id="medianUm"
+                  type="number"
+                  value="124"
+                  min="20"
+                  max="2000"
+                  step="any"
+                  required
+              /></label>
+              <label
+                >Форма k<input id="gammaK" type="number" min=".5" max="20" step="any" value="2" required
+              /></label>
+            </div>
+            <div class="gammaMeta">
+              <span>15–10 000 мкм</span><button class="link" id="applyPsd" type="submit">Применить</button>
+            </div>
+          </form>
+          <div id="sizeSummary" aria-live="polite"></div>
+          <div class="microActions">
+            <button id="forces" class="link">Гравитация и поток</button
+            ><button id="attenuation" class="link">Ослабление</button>
+          </div>
+          <a class="processLink" href="/parcel#growth" id="processLink">Рост и взаимодействие в 3D ↗</a>
+          <div id="weather"></div>
+        </details>
+        <details open class="beamGroup">
+          <summary>Направление луча</summary>
+          <div class="row">
+            <label for="pointing">Наклон вдоль орбиты</label><output id="pointingValue"></output>
+          </div>
+          <input type="range" min="0" max="10" step=".1" value="3" id="pointing" />
+          <div class="ticks">
+            <button id="nadir" class="link">Надир · 0°</button
+            ><button id="standardTilt" class="link"></button>
+          </div>
+          <div class="row">
+            <label for="scan">Угол сканирования</label>
+            <span class="scanNumber"
+              ><input
+                id="scanNumber"
+                aria-label="Поперечный угол сканирования в градусах"
+                type="number"
+                step=".001"
+                min="-10"
+                max="10"
+                value="0"
+              />°</span
+            >
+          </div>
+          <input type="range" min="-10" max="10" step=".001" id="scan" value="0" />
+          <div class="ticks">
+            <span>−10°</span><button id="centerScan" class="link">Поперёк · 0°</button><span>+10°</span>
+          </div>
+          <div class="scanSummary">
+            <span>От надира <b id="totalAngle"></b></span><span>У облака <b id="localAngle"></b></span>
+            <span>Сдвиг поперёк орбиты <b id="scanOffset"></b></span>
+            <small>Модельный поворот. Проба следует за пятном.</small>
+          </div>
+        </details>
         <button id="probeControl" class="outline">
           <i data-icon="slice"></i>Положение пробы<span id="offset"></span>
         </button>
@@ -238,6 +253,7 @@
           <div id="distances" hidden>
             <div><b id="nearestReading"></b><span id="nearestMean"></span><span id="spacingInfo"></span></div>
             <button type="button" class="link" id="pickNeighbor">Выбрать соседа</button>
+            <button type="button" class="link" id="previewCrystal" disabled>Форма 3D ↗</button>
             <a class="link" id="distanceExport" download href="/api/neighbors.csv">CSV ↓</a>
             <a class="link" id="toParcel" href="/parcel">Движение в 3D ↗</a>
           </div>
@@ -248,6 +264,7 @@
             <h2>Плоская волна</h2>
             <button id="explain" class="plain icon" aria-label="Критерии плоской волны">
               <i data-icon="info"></i></button
+            ><button type="button" class="link" id="viewShape" disabled>Форма 3D ↗</button
             ><span id="ok"></span>
           </div>
           <div class="numbers">

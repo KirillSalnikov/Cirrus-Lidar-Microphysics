@@ -1118,3 +1118,179 @@ aside input[type="range"] {
     padding: 10px 12px;
   }
 }
+
+#beamSettings {
+  min-width: 0;
+  padding: 16px 18px;
+  gap: 9px;
+}
+#beamSettings .beamGroup {
+  border-top: 1px solid var(--line);
+  padding: 0 0 2px;
+}
+#beamSettings .beamGroup summary {
+  list-style: none;
+  padding: 9px 0;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+#beamSettings .beamGroup summary::-webkit-details-marker {
+  display: none;
+}
+#beamSettings .beamGroup summary:after {
+  content: "";
+  float: right;
+  width: 6px;
+  height: 6px;
+  border: solid #839ebb;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: 5px 5px 0 0;
+}
+#beamSettings .beamGroup[open] summary:after {
+  transform: rotate(225deg);
+  margin-top: 8px;
+}
+#beamSettings .beamGroup[open] summary,
+#beamSettings .beamGroup summary:hover {
+  color: #92e6f0;
+}
+#beamSettings .row {
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 11px 0 6px;
+}
+#beamSettings .beamGroup summary + .row,
+#beamSettings .beamGroup summary + .heading {
+  margin-top: 2px;
+}
+#beamSettings .beamGroup .heading {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mute);
+}
+#beamSettings .row output {
+  flex-shrink: 0;
+}
+#beamSettings .processLink {
+  display: inline-block;
+  font-size: 13px;
+  color: var(--aqua);
+  text-decoration: none;
+  padding-top: 12px;
+}
+#beamSettings #weather {
+  margin: 12px 0 4px;
+  gap: 5px;
+}
+#beamSettings #shuffle {
+  margin: 0;
+}
+#beamSettings #probeControl {
+  margin-bottom: 0;
+}
+#beamSettings #sizeMode,
+#beamSettings #case,
+#beamSettings #device {
+  font-size: 13px;
+}
+#beamSettings .beamGroup summary:focus-visible {
+  outline: 2px solid var(--aqua);
+  outline-offset: 1px;
+}
+#beamSettings #rotationPanel,
+#beamSettings #alignmentPanel {
+  padding-top: 2px;
+}
+#particle small {
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#particle > span {
+  min-width: 0;
+}
+#particle b {
+  overflow-wrap: anywhere;
+}
+.detailhead {
+  flex-wrap: wrap;
+}
+.detailhead #viewShape {
+  margin-left: 6px;
+}
+@media (min-width: 781px) {
+  #beamSettings {
+    position: sticky;
+    top: 12px;
+    max-height: max(490px, calc(100dvh - 106px));
+    overflow: auto;
+    align-self: start;
+    scrollbar-color: #34546a transparent;
+    scrollbar-width: thin;
+  }
+  #beamSettings > .heading {
+    position: sticky;
+    top: -16px;
+    z-index: 3;
+    background: var(--panel);
+    margin-top: -16px;
+    padding-top: 14px;
+  }
+  #beamSettings :is(select, label, input, button) {
+    scroll-margin-top: 70px;
+  }
+  #beamSettings > button {
+    flex-shrink: 0;
+  }
+  body main:has(#beamSettings) {
+    min-height: max(660px, calc(100dvh - 106px));
+    align-items: stretch;
+  }
+}
+@media (min-width: 781px) and (max-width: 1075px) {
+  #beamSettings {
+    padding-inline: 13px;
+  }
+  .bar nav a,
+  .bar nav button {
+    padding-inline: 4px;
+  }
+  .bar nav {
+    gap: 3px;
+  }
+  #beamSettings .row {
+    font-size: 12.5px;
+  }
+  #beamSettings .link {
+    font-size: 11.5px;
+  }
+}
+@media (max-width: 480px) {
+  .bar nav a,
+  .bar nav button {
+    padding-inline: 1px;
+    font-size: 11.5px;
+  }
+  .bar nav {
+    gap: 2px;
+  }
+  .detailhead #viewShape {
+    font-size: 12px;
+  }
+  #beamSettings .heading {
+    gap: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .bar nav a,
+  .bar nav button {
+    padding-inline: 0;
+    font-size: 10.8px;
+  }
+  .detailhead {
+    gap: 3px;
+  }
+}

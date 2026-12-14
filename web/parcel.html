@@ -7,6 +7,9 @@
     <link rel="icon" href="/logo.svg" />
     <link rel="stylesheet" href="/evolution.css" />
     <link rel="stylesheet" href="/parcel.css" />
+    <link rel="stylesheet" href="/crystal.css" />
+    <link rel="stylesheet" href="/help.css" />
+    <link rel="stylesheet" href="/settings.css" />
     <script type="module" src="/parcel.js"></script>
   </head>
   <body>
@@ -19,6 +22,7 @@
           <a href="/" id="home">Облако</a>
           <a href="/evolution" id="column">Эволюция</a>
           <a href="/parcel" aria-current="page">Облако 3D</a>
+          <a id="openForms" href="/forms">Формы</a>
           <a href="/#beam">Рассеяние</a>
         </nav>
         <div class="actions">
@@ -37,46 +41,47 @@
           <button type="button" class="link" id="reset">Сбросить</button>
         </div>
         <form id="form">
-          <fieldset id="inputs" disabled>
-            <div class="controls" id="primary"></div>
-            <p class="hint" id="densityHint"></p>
-            <details open>
-              <summary>Пространство и поток</summary>
-              <div id="flow" class="controls"></div>
-              <p class="hint">
-                Группировка и ε задают сценарий. Группировка меняет начальные положения при том же числе
-                кристаллов. Для однородной пробы задайте 0. При ε = 0 остаётся оседание.
-              </p>
-            </details>
-            <details>
-              <summary>Воздух и рост</summary>
-              <div id="air" class="controls"></div>
-              <p class="hint" id="growthHint">
-                В локальном режиме соседние кристаллы обмениваются паром и теплом через сетку и влияют друг на
-                друга на расстоянии меньше шага сетки.
-              </p>
-            </details>
-            <details>
-              <summary>Высота и спектр размеров</summary>
-              <div id="profile" class="controls"></div>
-              <p class="hint" id="profileHint"></p>
-            </details>
-            <details id="probePanel">
-              <summary>Пробный пучок · 355 нм</summary>
-              <div id="probe" class="controls"></div>
-              <p class="hint">
-                Ось задаётся относительно центра куба. Радиус измеряется на уровне 1/e². Параметры ATLID
-                остаются неизменными.
-              </p>
-            </details>
-            <details>
-              <summary>Шаг и сохранение</summary>
-              <div id="numerics" class="controls"></div>
-              <p class="hint">
-                Интегратор уменьшает шаг для быстрого движения и диффузии. Число кадров задаёт частоту вывода.
-              </p>
-            </details>
-          </fieldset>
+          <div class="settingsScroll">
+            <fieldset id="inputs" disabled>
+              <div class="settingNote" id="note-primary">
+                <p class="hint" id="densityHint"></p>
+                <p class="hint fieldWarning" id="workHint" role="status" hidden></p>
+              </div>
+              <div class="settingNote" id="note-profile"><p class="hint" id="profileHint"></p></div>
+              <div class="settingNote" id="note-air"><p class="hint" id="airHint"></p></div>
+              <div class="settingNote" id="note-growth">
+                <p class="hint">
+                  Рост меняет массу льда и расходует пар. Сублимация возвращает пар в воздух.
+                </p>
+              </div>
+              <div class="settingNote" id="note-exchange"><p class="hint" id="growthHint"></p></div>
+              <div class="settingNote" id="note-flow">
+                <p class="hint">
+                  Группировка меняет начальные положения при том же числе кристаллов. Для однородной пробы
+                  задайте 0. При ε = 0 нет турбулентных пульсаций.
+                </p>
+                <p class="hint" id="spacingHint"></p>
+              </div>
+              <div class="settingNote" id="note-transport"><p class="hint" id="windHint"></p></div>
+              <div class="settingNote" id="note-collision">
+                <p class="hint">
+                  Контакт определяется по описанным сферам. При слипании сохраняется суммарная масса пары.
+                </p>
+              </div>
+              <div class="settingNote" id="note-probe">
+                <p class="hint">
+                  Ось задаётся относительно центра куба. Изменение пучка позволяет повторно просканировать
+                  готовую пробу.
+                </p>
+              </div>
+              <div class="settingNote" id="note-numerics">
+                <p class="hint">
+                  Интегратор уменьшает шаг для быстрого движения и диффузии. Число кадров задаёт частоту
+                  вывода.
+                </p>
+              </div>
+            </fieldset>
+          </div>
           <div class="submit">
             <button id="run" type="submit" disabled>Рассчитать пробу</button>
           </div>
@@ -135,6 +140,7 @@
               <div id="inspector">
                 <label for="selected">Выбранный кристалл</label>
                 <select id="selected"></select>
+                <button type="button" id="viewShape" disabled>Просмотр формы ↗</button>
                 <div id="separation"></div>
                 <button type="button" id="neighbor" class="link">Перейти к соседу →</button>
                 <dl id="details"></dl>
@@ -166,9 +172,11 @@
               <select id="comparison" aria-label="Условие контроля">
                 <option value="cluster">Без начальной группировки</option>
                 <option value="epsilon">Без турбулентности</option>
+                <option value="settling">Без оседания</option>
                 <option value="mixed">Общий запас пара</option>
                 <option value="grid">Только сеточный обмен</option>
                 <option value="correct_self">Без поправки на свой след</option>
+                <option value="stick">Без слипания частиц</option>
                 <option value="off">Без роста</option>
               </select>
               <button id="compare" class="outline">Сравнить</button>

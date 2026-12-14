@@ -1,3 +1,4 @@
+import { createPanel, profilePreview } from "./settings.js";
 import { profileLink, readProbe } from "./profile_link.js";
 import { crystalInspector } from "./surface.js";
 const $ = (id) => document.getElementById(id);
@@ -42,28 +43,30 @@ let catalog,
   sourceId,
   serial = 0;
 let probe;
-const fields = new Map();
+let panel, fields, forecast;
 const groups = {
   primary: [
     ["case", "Пролёт", { verify6: "VERIFY6  ·  14 янв 2025", verify2: "VERIFY2  ·  7 ноя 2024" }],
-    ["selection", "Отбор профилей", { all: "Все пригодные", converged: "Только сошедшиеся" }],
+    ["duration_s", "Время, с", 0, 3600, 1],
+    ["frames", "Снимки", 1, 101, 1],
     [
       "engine",
       "Расчёт рассеяния",
       { scice: "ScIce  ·  изотропные таблицы", mbs: "MBS-fast  ·  трассировка" },
     ],
-    ["duration_s", "Время, с", 0, 3600, 1],
-    ["frames", "Снимки", 1, 101, 1],
-    ["count", "Групп на слой", 16, 32768, 1],
-    ["seed", "Номер выборки", 0, 2147483647, 1],
   ],
-  air: [
-    ["concentration_l", "Концентрация на высоте полёта, л⁻¹", 0.000001, 10000, "any", "Из спектра OAP"],
+  population: [
+    ["concentration_l", "Концентрация на высоте полёта, л⁻¹", 0.000001, 10000],
+    ["selection", "Отбор профилей", { all: "Все пригодные", converged: "Только сошедшиеся" }],
     [
       "vertical",
       "Профиль концентрации",
       { moments: "Ледность и экстинкция", iwc: "Только ледность", constant: "Одинаковое число" },
     ],
+    ["calibrate", "Согласовать размеры с IWC", true],
+    ["mass_source", "Ледность для калибровки", { acm: "Спутник · ACM-CAP", oap: "Самолёт · OAP" }],
+  ],
+  air: [
     [
       "source",
       "Источник влажности",
@@ -74,8 +77,11 @@ const groups = {
         legacy: "FAAM + исходная RHᵢ",
       },
     ],
-    ["rhi_pct", "RHᵢ, %", 0, 180, "any", "Из профиля"],
+    ["rhi_pct", "RHᵢ, %", 0, 180],
     ["delta_t_k", "ΔT, К", -3, 3, "any"],
+    ["uniform", "Однородный начальный слой", true],
+  ],
+  growth: [
     [
       "growth",
       "Рост кристаллов",
@@ -88,9 +94,6 @@ const groups = {
     ],
     ["basal", "Торцы · m", [1, 3, 15]],
     ["prism", "Боковые · m", [1, 3, 15]],
-    ["calibrate", "Согласовать размеры с IWC", true],
-    ["mass_source", "Ледность для калибровки", { acm: "Спутник · ACM-CAP", oap: "Самолёт · OAP" }],
-    ["uniform", "Однородный начальный слой", true],
   ],
   transport: [
     [
@@ -98,19 +101,19 @@ const groups = {
       "Границы",
       { open: "Приток и вынос", outflow: "Только вынос льда", closed: "Замкнутый слой" },
     ],
-    ["cells", "Число слоёв", 1, 41, 1],
-    ["dz_m", "Толщина, м", 2, 200, "any"],
-    ["dt_s", "Шаг, с", 0.05, 30, "any"],
-    ["wind_m_s", "Ветер ↑, м/с", -3, 3, "any", "По FAAM"],
-    ["mixing_m2_s", "Kz, м²/с", 0, 30, "any"],
-    ["collision_efficiency", "Слипание, 0–1", 0, 1, "any"],
-    ["nucleation_m3_s", "Ядра, м⁻³с⁻¹", 0, 1e4, "any"],
+    ["wind_m_s", "Вертикальный ветер, м/с", -3, 3],
+    ["settling", "Гравитационное оседание", true],
+    ["mixing_m2_s", "Смешение Kz, м²/с", 0, 30, "any"],
+  ],
+  formation: [
+    ["nucleation_m3_s", "Новые кристаллы, м⁻³ с⁻¹", 0, 1e4, "any"],
     ["threshold_pct", "Порог RHᵢ, %", 100, 195, "any"],
   ],
+  collision: [["collision_efficiency", "Эффективность слипания, 0–1", 0, 1, "any"]],
   shapes: [
     ["varied", "Варьировать форму и сборку", true],
     ["roughness_deg", "Рельеф, °", 0, 5, "any"],
-    ["aligned", "Доля пластинок¹", 0, 1, "any"],
+    ["aligned", "Доля пластинок", 0, 1, "any"],
     ["sigma_deg", "Наклон σ, °", 0.05, 5, "any"],
     ["depth", "Глубина", [4, 6, 8, 10, 12]],
     ["workers", "Процессы MBS-fast", 1, 16, 1],
@@ -123,8 +126,9 @@ const groups = {
     ["energy_mj", "Энергия, мДж", 0.1, 250, "any"],
     ["pulse_ns", "Импульс, нс", 0, 200, "any"],
     ["gate_m", "Интервал, м", 5, 500, "any"],
+  ],
+  scattering: [
     ["orders", "Порядки", 1, 64, 1],
-    ["cone_mode", "Сечение при развороте", modes],
     [
       "path_samples",
       "Высоты рассеяния",
@@ -135,13 +139,16 @@ const groups = {
         4096: "4096 путей · Соболь",
       },
     ],
-    ["halo_um", "Радиус сверху, мкм", 1, 2000, "any", "Из профиля"],
-    ["above_tau", "τ льда сверху", 0, 30, "any", "Из профиля"],
-    ["extra_tau", "Добавка τ", 0, 30, "any"],
+    ["cone_mode", "Сечение при развороте", modes],
     ["forward_flip", "Обмен ∥ ↔ ⊥", 0, 0.5, "any"],
-    ["ray_delta", "δ молекул", 0, 1, "any"],
+  ],
+  atmosphere: [
+    ["halo_um", "Радиус льда сверху, мкм", 1, 2000],
+    ["above_tau", "τ льда сверху", 0, 30],
+    ["extra_tau", "Добавка τ", 0, 30, "any"],
     ["molecular", "Молекулярное рассеяние", true],
     ["cabannes", "Только линия Кабанна при возврате", true],
+    ["ray_delta", "δ молекул", 0, 1, "any"],
   ],
   detector: [
     ["shots", "Импульсы", 1, 100000, 1],
@@ -152,56 +159,45 @@ const groups = {
     ["dark", "Тёмный ток, e⁻", 0, 1e6, "any"],
     ["read_rms", "Чтение σ, e⁻", 0, 1e6, "any"],
   ],
+  numerics: [
+    ["count", "Групп на слой", 16, 32768, 1],
+    ["seed", "Номер выборки", 0, 2147483647, 1],
+    ["cells", "Число слоёв", 1, 41, 1],
+    ["dz_m", "Толщина, м", 2, 200, "any"],
+    ["dt_s", "Шаг, с", 0.05, 30, "any"],
+  ],
 };
 
 function buildForm() {
-  const d = catalog.defaults;
-  for (const [section, items] of Object.entries(groups)) {
-    for (const [key, label, rule, max, step, hint] of items) {
-      const field = document.createElement("label");
-      const select = typeof rule === "object";
-      const control = document.createElement(select ? "select" : "input");
-      const group = ["column", "optics", "receiver"].find((k) => key in d[k]);
-      control.id = "field-" + key;
-      control.name = key;
-      if (select) {
-        const choices = Array.isArray(rule) ? rule.map((v) => [v, v]) : Object.entries(rule);
-        for (const [k, v] of choices) control.add(new Option(v, k));
-        if (!Array.isArray(rule)) field.className = "wide";
-      } else if (rule === true) {
-        field.className = "check wide";
-        control.type = "checkbox";
-      } else {
-        control.type = "number";
-        control.min = rule;
-        control.max = max;
-        control.step = step;
-        control.required = !hint;
-        if (hint) control.placeholder = hint;
-      }
-      if (key === "concentration_l") field.className = "wide";
-      field.append(label, control);
-      if (rule === true) field.prepend(control);
-      $(section).appendChild(field);
-      fields.set(key, { control, group, rule });
-    }
-  }
-  $("shapes").insertAdjacentHTML(
-    "beforeend",
-    '<p class="hint wide">¹ Доля ориентированных среди одиночных пластинок размером 100–3000 мкм.</p>',
-  );
-  $("detector").insertAdjacentHTML(
-    "beforeend",
-    '<p class="hint wide">Фон и тёмный ток на один импульс и 100 м. Считывание после каждой пары импульсов.</p>',
+  panel = createPanel("column", groups, catalog.defaults);
+  fields = panel.fields;
+  forecast = profilePreview(
+    "column",
+    fields,
+    (values) => {
+      const auto = fields.get("rhi_pct").auto;
+      $("airHint").classList.toggle("fieldWarning", !!values.air_error);
+      $("airHint").textContent =
+        values.air_error ||
+        (auto ? "В поле показана RHᵢ на высоте полёта до ΔT." : "Исходная RHᵢ одинакова на всех высотах.") +
+          " После ΔT в колонке " +
+          fmt(values.initial_min_pct, 3) +
+          (values.initial_max_pct - values.initial_min_pct > 0.0005
+            ? "–" + fmt(values.initial_max_pct, 3)
+            : "") +
+          " %.";
+    },
+    () => {
+      $("airHint").textContent = "Проверьте сетку. Общая толщина колонки не должна превышать 900 м.";
+    },
   );
 }
-
 function fill(s) {
-  for (const [key, { control, group }] of fields) {
+  panel.forgetPreset();
+  for (const [key, field] of fields) {
+    const group = field.group;
     const data = group ? s[group] : s;
-    const value = key in data ? data[key] : catalog.defaults[group]?.[key];
-    if (control.type === "checkbox") control.checked = value;
-    else control.value = value ?? "";
+    field.write(key in data ? data[key] : catalog.defaults[group]?.[key]);
   }
   sync();
 }
@@ -221,22 +217,67 @@ function canReplay(s) {
 function sync() {
   const mbs = input("engine").value === "mbs";
   const native = catalog.native;
-  for (const node of $("shapes").querySelectorAll("input,select")) node.disabled = !mbs;
-  input("angular").disabled = !mbs || Number(input("aligned").value) > 0;
-  input("cone_mode").disabled = input("angular").disabled || !input("angular").checked;
-  input("path_samples").disabled = Number(input("orders").value) <= 1;
-  for (const k of ["cabannes", "ray_delta"]) input(k).disabled = !input("molecular").checked;
+  const block = (k, why, forced) => fields.get(k).disable(why, forced);
+  const enableMbs = "Выберите MBS-fast в поле «Расчёт рассеяния».";
+  for (const name of ["varied", "roughness_deg", "aligned", "sigma_deg", "depth", "workers"])
+    block(name, !mbs && enableMbs);
+  block(
+    "angular",
+    !mbs
+      ? enableMbs
+      : Number(input("aligned").value) > 0 &&
+          "Для угловой сетки установите долю ориентированных пластинок 0.",
+  );
+  block(
+    "cone_mode",
+    (input("angular").disabled || !input("angular").checked) &&
+      "Включите угловую сетку MBS-fast со случайными ориентациями.",
+  );
+  block("path_samples", Number(input("orders").value) <= 1 && "Укажите не менее двух порядков рассеяния.");
+  for (const k of ["cabannes", "ray_delta"])
+    block(k, !input("molecular").checked && "Включите молекулярное рассеяние.");
   const mesh = input("growth").value === "mesh";
-  input("mass_source").disabled = !input("calibrate").checked;
-  input("vertical").disabled = input("uniform").checked;
+  block("mass_source", !input("calibrate").checked && "Включите согласование размеров с ледностью.", "acm");
+  block("vertical", input("uniform").checked && "Снимите отметку «Однородный начальный слой».");
   $("numberHint").textContent =
     (input("calibrate").checked
       ? "При изменении концентрации сохраняется заданная начальная ледность. Удвоение концентрации уменьшает диаметры на 20,6 %."
       : "При изменении концентрации начальные размеры сохраняются. Удвоение концентрации удваивает начальную ледность.") +
     " Число групп влияет на точность расчёта.";
-  for (const name of ["basal", "prism"]) input(name).disabled = !mesh && input("growth").value !== "facets";
-  input("threshold_pct").disabled = Number(input("nucleation_m3_s").value) === 0;
-  input("wind_m_s").disabled = input("boundary").value === "closed";
+  for (const name of ["basal", "prism"])
+    block(
+      name,
+      !mesh && input("growth").value !== "facets" && "Выберите рост по граням или по треугольникам.",
+    );
+  block(
+    "threshold_pct",
+    Number(input("nucleation_m3_s").value) === 0 && "Задайте ненулевую скорость появления новых кристаллов.",
+  );
+  block(
+    "collision_efficiency",
+    !input("settling").checked &&
+      "Включите оседание. В колонке встречи обусловлены разностью скоростей падения.",
+    0,
+  );
+  block(
+    "wind_m_s",
+    input("boundary").value === "closed" && "В замкнутом слое ветер равен нулю. Выберите открытые границы.",
+    null,
+  );
+  panel.filter();
+  const thickness = Number(input("cells").value) * Number(input("dz_m").value);
+  const invalid = thickness > 900;
+  input("dz_m").setCustomValidity(invalid ? "Суммарная толщина колонки должна быть не больше 900 м." : "");
+  $("gridHint").textContent = invalid
+    ? "Суммарная толщина больше 900 м. Уменьшите число слоёв или их толщину."
+    : "Общая толщина колонки " + fmt(thickness) + " м.";
+  $("gridHint").classList.toggle("fieldWarning", invalid);
+  input("ray_to_mie").setCustomValidity(
+    Number(input("mie_to_ray").value) + Number(input("ray_to_mie").value) >= 1
+      ? "Сумма долей смешения должна быть меньше 1."
+      : "",
+  );
+  forecast();
   $("engineNote").textContent = mbs
     ? native
       ? "Трассировка каждой изменившейся сетки. Расчёт может занять несколько минут."
@@ -257,13 +298,9 @@ function sync() {
 }
 function payload() {
   const data = structuredClone(catalog.defaults);
-  for (const [key, { control, group, rule }] of fields) {
-    if (control.disabled && key !== "vertical") continue;
-    let v = control.type === "checkbox" ? control.checked : control.value;
-    if (v === "") v = null;
-    else if (control.type === "number" || Array.isArray(rule) || typeof data[group]?.[key] === "number")
-      v = Number(v);
-    (group ? data[group] : data)[key] = v;
+  for (const [key, field] of fields) {
+    if (field.control.disabled && key !== "vertical") continue;
+    (field.group ? data[field.group] : data)[key] = field.read();
   }
   return data;
 }
@@ -743,6 +780,8 @@ function render() {
     rx = f.receiver;
   const i = +$("height").value,
     j = closest(rx.levels_m, f.z_m[i]);
+  $("openForms").dataset.flight = experiment.settings.column.case;
+  $("openForms").href = "/forms?case=" + experiment.settings.column.case;
   inspect(sourceId, +$("time").value, i, experiment.settings.column.growth);
   const sum = (a) => a.reduce((x, y) => x + y, 0);
   $("seconds").textContent = fmt(f.time_s, 1) + " с";
@@ -1407,6 +1446,11 @@ async function start() {
     if (p.get("from") === "parcel") probe = readProbe(p, d.column);
     fill(d);
     $("inputs").disabled = false;
+    $("showForm").onclick = () => {
+      const open = $("form").classList.toggle("visible");
+      $("showForm").setAttribute("aria-expanded", open);
+      $("showForm").textContent = open ? "Свернуть" : "Изменить";
+    };
     $("form").onsubmit = (e) => {
       e.preventDefault();
       compute();
@@ -1419,14 +1463,6 @@ async function start() {
           : "Настройки изменились. Нажмите «" + $("run").textContent + "», чтобы обновить результат.",
       );
     };
-    $("inputs").addEventListener(
-      "invalid",
-      (e) => {
-        const el = e.target.closest("details");
-        if (el) el.open = true;
-      },
-      true,
-    );
     $("cancel").onclick = async () => {
       if (active) {
         $("cancel").disabled = true;
@@ -1438,6 +1474,7 @@ async function start() {
       }
     };
     $("reset").onclick = () => {
+      panel.clear();
       fill(catalog.defaults);
       compute();
     };

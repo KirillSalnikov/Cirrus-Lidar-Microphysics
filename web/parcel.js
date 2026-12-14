@@ -1,3 +1,5 @@
+import { createPanel, profilePreview } from "./settings.js";
+import { openSample } from "./crystal.js";
 import { profileLink } from "./profile_link.js";
 import { Volume, fmt, image, clamp } from "./parcel_view.js";
 import { plots, quantities, pretty, value } from "./parcel_plots.js";
@@ -18,20 +20,25 @@ const volume = new Volume((index) => choose(index));
 const groups = {
   primary: [
     ["case", "Пролёт", { verify6: "VERIFY6  ·  14 янв 2025", verify2: "VERIFY2  ·  7 ноя 2024" }],
-    ["concentration_l", "Концентрация на высоте самолёта, л⁻¹", 0.000001, 10000, "any", "Из спектра OAP"],
     ["width_m", "Ребро, м", 0.05, 0.6],
     ["duration_s", "Время, с", 0, 60],
+    ["concentration_l", "Концентрация на высоте самолёта, л⁻¹", 0.000001, 10000],
   ],
-  flow: [
-    ["cluster", "Группировка", 0, 2],
-    ["epsilon", "ε, м²/с³", 0, 0.1],
-    ["seed", "Номер пробы", 0, 2147483647, 1],
-    ["flow_seed", "Номер потока", 0, 2147483647, 1],
+  population: [
+    ["offset_m", "Высота от самолёта, м", -500, 500],
+    ["selection", "Отбор профилей", { all: "Все пригодные", converged: "Только сошедшиеся" }],
     [
-      "coupling",
-      "Обмен паром",
-      { local: "Сетка и близкие соседи", grid: "Через ячейки сетки", mixed: "Общий резервуар" },
+      "vertical",
+      "Профиль концентрации",
+      { moments: "Ледность и экстинкция", iwc: "Только ледность", constant: "Одинаковое число" },
     ],
+    ["uniform", "Условия высоты полёта", true],
+  ],
+  profile: [
+    ["median_um", "D₅₀, мкм", 20, 2000],
+    ["gamma_k", "Форма γ", 0.5, 20],
+    ["calibrate", "Согласовать размеры с IWC", true],
+    ["mass_source", "Ледность для калибровки", { acm: "Спутник · ACM-CAP", oap: "Самолёт · OAP" }],
   ],
   air: [
     [
@@ -44,10 +51,11 @@ const groups = {
         legacy: "FAAM + исходная RHᵢ",
       },
     ],
-    ["rhi_pct", "RHᵢ, %", 0, 180, "any", "Профиль"],
-    ["rhi_rms_pct", "Разброс, п. п.", 0, 10],
+    ["rhi_pct", "RHᵢ, %", 0, 180],
     ["delta_t_k", "ΔT, К", -3, 3],
-    ["wind_m_s", "Ветер ↑, м/с", -3, 3, "any", "Профиль"],
+    ["rhi_rms_pct", "Разброс RHᵢ, п. п.", 0, 10],
+  ],
+  growth: [
     [
       "growth",
       "Рост кристаллов",
@@ -60,23 +68,26 @@ const groups = {
     ],
     ["basal", "Торцы · m", [1, 3, 15]],
     ["prism", "Боковые · m", [1, 3, 15]],
-    ["correct_self", "Вычесть собственный след", true],
-    ["stick", "Слипание при контакте", true],
   ],
-  profile: [
-    ["offset_m", "Высота от самолёта, м", -500, 500],
-    ["selection", "Отбор профилей", { all: "Все пригодные", converged: "Только сошедшиеся" }],
+  exchange: [
     [
-      "vertical",
-      "Профиль концентрации",
-      { moments: "Ледность и экстинкция", iwc: "Только ледность", constant: "Одинаковое число" },
+      "coupling",
+      "Обмен паром",
+      { local: "Сетка и близкие соседи", grid: "Через ячейки сетки", mixed: "Общий резервуар" },
     ],
-    ["uniform", "Условия высоты полёта", true],
-    ["median_um", "D₅₀, мкм", 20, 2000, "any", "Спектр OAP"],
-    ["gamma_k", "Форма γ", 0.5, 20],
-    ["calibrate", "Согласовать размеры с IWC", true],
-    ["mass_source", "Ледность для калибровки", { acm: "Спутник · ACM-CAP", oap: "Самолёт · OAP" }],
+    ["correct_self", "Вычесть собственный след", true],
   ],
+  flow: [
+    ["cluster", "Группировка", 0, 2],
+    ["epsilon", "Пульсации ε, м²/с³", 0, 0.1],
+    ["seed", "Номер пробы", 0, 2147483647, 1],
+    ["flow_seed", "Номер потока", 0, 2147483647, 1],
+  ],
+  transport: [
+    ["wind_m_s", "Вертикальный ветер, м/с", -3, 3],
+    ["settling", "Гравитационное оседание", true],
+  ],
+  collision: [["stick", "Слипание при контакте", true]],
   probe: [
     ["probe_mm", "Радиус 1/e², мм", 1, 300],
     ["probe_x_mm", "Центр X, мм", -300, 300],
@@ -84,56 +95,41 @@ const groups = {
   ],
   numerics: [
     ["grid", "Ячеек по оси", 8, 64, 1],
-    ["frames", "Кадры", 1, 301, 1],
     ["dt_s", "Макс. шаг, с", 0.00001, 0.2],
+    ["frames", "Кадры", 1, 301, 1],
   ],
 };
-const wide = new Set(["concentration_l", "probe_mm", "dt_s", "offset_m"]);
+let panel, forecast;
 function controls() {
-  for (const [section, fields] of Object.entries(groups)) {
-    for (const [key, name, type, max, step, ph] of fields) {
-      const label = document.createElement("label");
-      const el = document.createElement(typeof type === "object" ? "select" : "input");
-      el.id = "field-" + key;
-      el.name = key;
-      label.htmlFor = el.id;
-      label.append(name);
-      if (type === true) {
-        el.type = "checkbox";
-        label.prepend(el);
-        label.className = "check wide";
-      } else if (typeof type === "object") {
-        const arr = Array.isArray(type) ? type.map((v) => [v, v]) : Object.entries(type);
-        for (const [v, l] of arr) el.add(new Option(l, v));
-        if (!Array.isArray(type)) label.className = "wide";
-        label.append(el);
-      } else {
-        el.type = "number";
-        el.min = type;
-        el.max = max;
-        el.step = step || "any";
-        if (ph) el.placeholder = ph;
-        el.required = !ph;
-        if (wide.has(key)) label.className = "wide";
-        label.append(el);
-      }
-      $(section).append(label);
-    }
-  }
+  panel = createPanel("parcel", groups, catalog.defaults);
   for (const [key, [label]] of Object.entries(quantities)) $("metric").add(new Option(label, key));
+  forecast = profilePreview("parcel", panel.fields, preview, () => {
+    $("workHint").hidden = true;
+    $("densityHint").textContent = "Проверьте параметры пробы. Автоматические значения временно недоступны.";
+    for (const id of ["airHint", "windHint", "spacingHint"]) $(id).textContent = "";
+  });
 }
+
 function synchronize() {
+  const block = (k, why, forced) => panel.fields.get(k).disable(why, forced);
   const mixed = input("coupling").value === "mixed",
-    gamma = !!input("median_um").value;
-  input("rhi_rms_pct").disabled = mixed;
-  input("correct_self").disabled = mixed || input("growth").value === "off";
-  input("vertical").disabled = input("uniform").checked;
-  input("gamma_k").disabled = !gamma;
-  input("calibrate").disabled = gamma;
-  input("selection").disabled = gamma;
-  input("mass_source").disabled = gamma || !input("calibrate").checked;
+    gamma = !panel.fields.get("median_um").auto;
+  const off = input("growth").value === "off";
+  block("rhi_rms_pct", mixed && "В общем резервуаре влажность одинакова во всём объёме.", 0);
+  block(
+    "correct_self",
+    mixed ? "Выберите сеточный или локальный обмен." : off && "Включите рост и сублимацию.",
+  );
+  block("vertical", input("uniform").checked && "Снимите отметку «Условия высоты полёта».");
+  block("gamma_k", !gamma && "Задайте D₅₀ вручную, чтобы включить гамма-спектр.");
+  block("calibrate", gamma && "При заданной медиане масштаб размеров фиксирован. Верните OAP.", false);
+  block("selection", gamma && "Гамма-спектр использует полную выборку. Верните OAP.", "all");
+  block("mass_source", !input("calibrate").checked && "Включите согласование размеров с ледностью.", "acm");
   for (const key of ["basal", "prism"])
-    input(key).disabled = ["similar", "off"].includes(input("growth").value);
+    block(
+      key,
+      ["similar", "off"].includes(input("growth").value) && "Выберите рост по граням или по треугольникам.",
+    );
   const a = Number(input("width_m").value) * 500;
   input("probe_mm").max = a;
   for (const key of ["probe_x_mm", "probe_y_mm"]) {
@@ -150,83 +146,57 @@ function synchronize() {
     : input("coupling").value === "grid"
       ? "Поле пара и температуры меняется под действием частиц, потока и молекулярной диффузии."
       : "На расстоянии до полутора шагов сетки учтено дополнительное влияние паровоздушного и теплового следа соседей.";
-  forecast(gamma, 1000 * (a / 500) ** 3);
-}
-let lastLevel,
-  currentPreview = 0;
-async function forecast(gamma, liters) {
-  const turn = ++currentPreview;
-  const name = input("case").value;
-  const selection = gamma ? "all" : input("selection").value;
-  const n = Number(input("concentration_l").value) || catalog?.flight?.[name]?.[selection];
-  const offset = Number(input("offset_m").value);
-  const title = "Объём " + fmt(liters, 4) + " л";
-  const hint = $("densityHint");
-  if (!(liters > 0 && n > 0 && Math.abs(offset) <= 500)) {
-    hint.textContent = "Проверьте размер куба, высоту и концентрацию.";
-    return;
-  }
-  let factor = 1;
-  if (offset !== 0 && !input("uniform").checked) {
-    const query = new URLSearchParams({
-      case: name,
-      selection,
-      vertical: input("vertical").value,
-      offset_m: offset,
-    }).toString();
-    if (query !== lastLevel?.query) {
-      hint.textContent = title + " · расчёт профиля…";
-      lastLevel = { query, data: request("/level?" + query) };
-    }
-    try {
-      factor = (await lastLevel.data).number_factor;
-    } catch {
-      if (turn === currentPreview) {
-        hint.textContent = "Не удалось оценить концентрацию на выбранном уровне.";
-        lastLevel = null;
-      }
-      return;
-    }
-  }
-  if (turn !== currentPreview) return;
-  const local = n * factor;
-  hint.textContent =
-    title +
-    (offset ? " · на выбранной высоте " : " · на высоте полёта ") +
-    pretty(local, 6) +
-    " л⁻¹. Ожидаемое число частиц в кубе " +
-    pretty(local * liters, 5) +
-    ".";
+  panel.filter();
+  forecast();
 }
 
+function preview(values) {
+  $("workHint").hidden = !values.work_error && !values.air_error;
+  $("workHint").textContent = values.air_error || values.work_error || "";
+  const liters = 1000 * Number(input("width_m").value) ** 3;
+  const altitude = Number(input("offset_m").value);
+  $("densityHint").textContent =
+    liters > 0
+      ? "Объём " +
+        fmt(liters, 4) +
+        " л · " +
+        (altitude ? "на выбранной высоте " : "на высоте полёта ") +
+        pretty(values.local_l, 6) +
+        " л⁻¹. Ожидается " +
+        pretty(values.local_l * liters, 5) +
+        " частиц."
+      : "Проверьте размер куба.";
+  $("spacingHint").textContent =
+    values.reference_neighbor_mm == null
+      ? "На выбранной высоте нет льда."
+      : "Для однородного пуассоновского поля среднее расстояние до ближайшего центра " +
+        pretty(values.reference_neighbor_mm, 4) +
+        " мм. В конкретной пробе оно измеряется по координатам.";
+  $("airHint").classList.toggle("fieldWarning", !!values.air_error);
+  $("airHint").textContent =
+    values.air_error ||
+    "После поправки ΔT · " +
+      fmt(values.initial_temperature_k, 2) +
+      " К · " +
+      fmt(values.pressure_pa / 100, 2) +
+      " гПа · RHᵢ " +
+      fmt(values.initial_rhi_pct, 3) +
+      " %.";
+  $("windHint").textContent =
+    values.air_error ||
+    "На выбранной высоте куб движется со скоростью " +
+      fmt(values.local_wind_m_s, 5) +
+      " м/с по вертикали. " +
+      (input("settling").checked
+        ? "Оседание кристалла определяется массой, размером и средней проекцией."
+        : "Гравитационный дрейф отключён. Инерция частиц сохранена.");
+}
 function setControls(values) {
-  for (const [key, v] of Object.entries(values)) {
-    const el = input(key);
-    if (el.type === "checkbox") el.checked = v;
-    else el.value = v ?? "";
-  }
+  for (const [key, f] of panel.fields) f.write(values[key] ?? catalog.defaults[key]);
   synchronize();
 }
 function readControls() {
-  const out = {};
-  for (const [key, v] of Object.entries(catalog.defaults)) {
-    const el = input(key);
-    out[key] =
-      typeof v === "boolean"
-        ? el.checked
-        : typeof v === "string"
-          ? el.value
-          : el.value === ""
-            ? null
-            : Number(el.value);
-  }
-  if (out.median_um != null) {
-    out.calibrate = false;
-    out.selection = "all";
-  }
-  if (!out.calibrate) out.mass_source = "acm";
-  if (out.coupling === "mixed") out.rhi_rms_pct = 0;
-  return out;
+  return Object.fromEntries([...panel.fields].map(([key, f]) => [key, f.read()]));
 }
 async function request(path = "", args) {
   const res = await fetch(
@@ -466,9 +436,11 @@ function display(response, scanOnly = false) {
   const alternatives = {
     cluster: cfg.cluster !== 0,
     epsilon: cfg.epsilon !== 0,
+    settling: cfg.settling,
     mixed: cfg.coupling !== "mixed" && !cfg.rhi_rms_pct && cfg.growth !== "off",
     grid: cfg.coupling !== "grid" && cfg.growth !== "off",
     correct_self: cfg.correct_self && cfg.coupling !== "mixed" && cfg.growth !== "off",
+    stick: cfg.stick,
     off: cfg.growth !== "off",
   };
   for (const opt of $("comparison").options) opt.disabled = !alternatives[opt.value];
@@ -541,8 +513,9 @@ function selectedParticle(p, i, s, cfg) {
   if (i >= 0 && state.data.meta.shared_patch) home.searchParams.set("particle", state.id);
   else home.searchParams.delete("particle");
   $("home").href = home;
+  $("openForms").href = "/forms?case=" + cfg.case;
   const j = i < 0 ? -1 : p.next[i];
-  selected.disabled = $("track").disabled = $("follow").disabled = i < 0;
+  $("viewShape").disabled = selected.disabled = $("track").disabled = $("follow").disabled = i < 0;
   $("neighbor").hidden = j < 0;
   const block = $("separation");
   block.replaceChildren();
@@ -783,14 +756,6 @@ function connect() {
     synchronize();
     if (state.data && !busy) status("Изменены параметры. Показаны результаты последнего расчёта.");
   };
-  $("form").addEventListener(
-    "invalid",
-    (e) => {
-      const panel = e.target.closest("details");
-      if (panel) panel.open = true;
-    },
-    true,
-  );
   $("form").onsubmit = (e) => {
     e.preventDefault();
     desired = state.id;
@@ -799,6 +764,8 @@ function connect() {
   };
   $("showForm").onclick = () => showForm(!$("form").classList.contains("visible"));
   $("reset").onclick = () => {
+    panel.clear();
+    panel.forgetPreset();
     setControls(catalog.defaults);
     desired = null;
     $("importNote").hidden = true;
@@ -807,6 +774,31 @@ function connect() {
   $("cancel").onclick = () => {
     stop = true;
     status("Остановка…");
+  };
+  $("viewShape").onclick = () => {
+    pause();
+    const { data, t, id } = state,
+      { particles: p, stats } = data.frames[t];
+    openSample({
+      labels: data.labels,
+      from: "parcel",
+      particles: p,
+      index: p.id.indexOf(id),
+      flight: data.settings.case,
+      source: "Облако 3D · " + data.settings.case.toUpperCase() + " · " + fmt(stats.time_s, 5) + " с",
+      select: (i) => {
+        if (state.data === data && state.t === t) choose(i);
+      },
+      read: async (i) => ({ vertices_um: await volume.faces(p.id[i], t, p.diameter_um[i]) }),
+      parameters: (i) => ({
+        basal: data.settings.basal,
+        prism: data.settings.prism,
+        temperature_k: data.meta.temperature_k,
+        pressure_hpa: data.meta.pressure_pa / 100,
+        wind_m_s: data.meta.wind_m_s,
+        rhi_pct: p.rhi_pct[i],
+      }),
+    });
   };
   $("selected").onchange = () => choose($("selected").selectedIndex);
   $("neighbor").onclick = () => {
@@ -883,7 +875,7 @@ function connect() {
     if (!mode) return;
     if (mode === "mixed" || mode === "grid") cfg.coupling = mode;
     else if (mode === "off") cfg.growth = "off";
-    else if (mode === "correct_self") cfg.correct_self = false;
+    else if (typeof cfg[mode] === "boolean") cfg[mode] = false;
     else cfg[mode] = 0;
     run(cfg, true);
   };
@@ -895,10 +887,11 @@ function connect() {
   new ResizeObserver(() => plots(state)).observe($("plane"));
 }
 async function initialize() {
-  controls();
-  connect();
+  const sectionName = location.hash.slice(1);
   try {
     catalog = await request();
+    controls();
+    connect();
     const cfg = { ...catalog.defaults };
     for (const [key, v] of Object.entries(cfg)) {
       if (!params.has(key)) continue;
@@ -930,6 +923,12 @@ async function initialize() {
     }
     setControls(cfg);
     await run(cfg);
+    const section = $(sectionName)?.closest("#inputs details");
+    if (section) {
+      showForm(true);
+      section.open = true;
+      section.querySelector("summary").scrollIntoView({ block: "center" });
+    }
   } catch (e) {
     error(e);
   }

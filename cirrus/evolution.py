@@ -295,8 +295,7 @@ def load_experiment(path):
 def inspect_surface(data, files, frame_index, layer_index, kind=-1, particle=-1):
     """Reconstruct one instantaneous, pre-limiter vapour field from a saved state."""
     from .column_air import humidity
-    from .morphology import solid
-    from .surface_growth import surface
+    from .forms import inspect_mesh
 
     cfg = Experiment.parse(data["settings"])
     c, o = cfg.column, cfg.optics
@@ -327,8 +326,7 @@ def inspect_surface(data, files, frame_index, layer_index, kind=-1, particle=-1)
         sigma = humidity(t, p, rv) - 1
         z, time = a["z_m"][j], a["time_s"].item()
     options = dict(seed=c.seed, index=i, varied=o.varied, roughness_deg=o.roughness_deg)
-    flux = surface(shape, t, p, sigma, basal=c.basal, prism=c.prism, **options)
-    mesh = solid(shape, kinetic=True, **options)
+    diagnostic = inspect_mesh(shape, t, p, sigma, basal=c.basal, prism=c.prism, **options)
     return _serializable(
         dict(
             empty=False,
@@ -340,19 +338,18 @@ def inspect_surface(data, files, frame_index, layer_index, kind=-1, particle=-1)
             time_s=time,
             z_m=z,
             diameter_um=sizes[i] * 1e6,
-            chord_um=mesh.chord * 1e6,
+            aspect=shape[2],
+            q=shape[3],
+            seed=c.seed,
+            varied=o.varied,
+            roughness_deg=o.roughness_deg,
+            basal=c.basal,
+            prism=c.prism,
             ambient_sigma_pct=100 * sigma,
             air_temperature_k=t,
             pressure_pa=p,
             mass_kg=mass[i],
-            mdot_kg_s=flux.mdot,
-            capacitance_um=flux.capacitance * 1e6,
-            heating_k=flux.heating,
-            limited_area=flux.limited_area,
-            vertices_um=mesh.faces * 1e6,
-            basal_fraction=mesh.basal_fraction,
-            normal_nm_s=flux.velocity * 1e9,
-            sigma_pct=100 * flux.surface_sigma,
+            **diagnostic,
         )
     )
 

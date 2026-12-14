@@ -13,6 +13,7 @@ const shared = [
   "calibrate",
   "mass_source",
   "wind_m_s",
+  "settling",
   "basal",
   "prism",
   "growth",

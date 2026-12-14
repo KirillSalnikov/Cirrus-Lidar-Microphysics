@@ -1,0 +1,430 @@
+/* Settings shared by the layer, volume and single-crystal experiments. */
+.setting {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-width: 0;
+  gap: 4px;
+  line-height: 1.32;
+}
+.settingLabel,
+.settingEntry,
+.settingsSearch {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+.settingLabel {
+  min-height: 22px;
+}
+.settingLabel label {
+  margin-right: auto;
+  min-width: 0;
+  cursor: pointer;
+}
+.settingLabel .physicalAsk {
+  flex-shrink: 0;
+}
+.setting.inactive .settingLabel label {
+  color: #8a9eb3;
+}
+.setting.inactive select,
+.setting.inactive input {
+  opacity: 0.68;
+}
+.controls .setting.check {
+  display: block;
+  padding: 0;
+}
+.setting.check .settingLabel {
+  gap: 8px;
+  min-height: 26px;
+}
+.setting input[type="checkbox"] {
+  flex-shrink: 0;
+}
+.setting:not(.check) .settingEntry {
+  position: relative;
+}
+.setting select,
+.setting input[type="number"] {
+  font-size: 14px;
+  min-height: 38px;
+  line-height: 1.4;
+  padding: 7px 8px;
+}
+.setting select {
+  font-size: 13px;
+}
+.setting input[type="number"] {
+  font-variant-numeric: tabular-nums;
+}
+.setting input:focus,
+.setting select:focus {
+  border-color: #64d9e7;
+}
+.setting input:focus-visible,
+.setting select:focus-visible {
+  outline: 1px solid #64d9e7;
+  outline-offset: 0;
+}
+.setting input:user-invalid,
+.setting select:user-invalid {
+  border-color: #fa987c;
+}
+.setting.changed :is(select, input[type="number"]) {
+  border-color: #47959e;
+  background: #0b1c29;
+}
+.setting.changed label {
+  color: #c0eff6;
+}
+.hasAuto input[type="number"] {
+  padding-right: 86px;
+  appearance: textfield;
+}
+.hasAuto input::-webkit-inner-spin-button,
+.hasAuto input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.setting button.settingAuto {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 5px;
+  padding: 4px 9px;
+  min-height: 25px;
+  border: 1px solid #426178;
+  color: #bfdbed;
+  background: #172a3d;
+  font-weight: 500;
+  font-size: 12px;
+  line-height: 1.1;
+}
+.setting button.settingAuto[aria-pressed="true"] {
+  color: #87e8d5;
+  background: #143338;
+  border-color: #26565a;
+}
+.setting button.settingAuto:enabled:hover {
+  border-color: #81e7ec;
+  color: #b1f8fb;
+}
+.setting button.settingReset {
+  font-size: 17px;
+  border-radius: 4px;
+  color: #85e3ef;
+  line-height: 1;
+  min-width: 19px;
+  padding: 0;
+  min-height: 21px;
+}
+.setting button.settingReset:hover {
+  background: #1b3947;
+}
+.settingsSearch {
+  border: 1px solid #31495f;
+  border-radius: 8px;
+  margin-top: 12px;
+  background: #0b1521;
+  padding: 5px 6px 5px 10px;
+  gap: 7px;
+}
+.settingsSearch svg {
+  color: #93aec9;
+  flex-shrink: 0;
+  width: 16px;
+}
+.settingsSearch input {
+  border: none;
+  background: none;
+  min-height: 26px;
+  outline: none;
+  font-size: 13px;
+  width: 100%;
+  padding: 0;
+}
+.settingsSearch input::placeholder {
+  color: #95aac1;
+  opacity: 1;
+}
+.settingsSearch:focus-within {
+  border-color: var(--cyan);
+}
+.settingsSearch .filterEdits {
+  font-size: 11.5px;
+  background: #172b3d;
+  color: #b6cadb;
+  border-radius: 5px;
+  padding: 5px 8px;
+  line-height: 1.35;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.settingsSearch .filterEdits[aria-pressed="true"] {
+  background: #214650;
+  color: var(--cyan);
+}
+.settingsSearch .filterEdits:disabled {
+  background: transparent;
+  opacity: 0.72;
+}
+.settingsGuide {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.meshPreset {
+  border: 1px solid #33586d;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #102539;
+  margin: 12px 0;
+}
+.meshPreset button.outline {
+  margin-top: 9px;
+  color: #87eff4;
+  font-size: 13px;
+}
+#inputs .meshPreset p {
+  margin: 0;
+}
+#inputs.filtered .settingNote,
+#inputs.filtered .settingsGuide {
+  display: none;
+}
+.settingsSection summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 12px 0;
+  font-weight: 550;
+  line-height: 1.4;
+}
+.settingsSection summary svg {
+  color: #83bfd8;
+  flex-shrink: 0;
+}
+.settingsSection[open] > summary svg {
+  color: var(--cyan);
+}
+.settingsSection summary:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid #839ebb;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: 0 5px 3px auto;
+  flex-shrink: 0;
+}
+.settingsSection[open] > summary:after,
+#examples[open] > summary:after {
+  content: "";
+  transform: rotate(225deg);
+  margin-bottom: 0;
+}
+.settingsSection.edited > summary span:after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #75e3d8;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.settingsSection[open] > summary {
+  color: #a7eff5;
+}
+.settingsSection .hint {
+  margin-top: 9px;
+  line-height: 1.5;
+}
+#examples summary {
+  color: #84ddeb;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 36px;
+  padding: 6px 0;
+}
+#examples,
+#examples[open] {
+  margin: 8px 0 0;
+  border: 0;
+  padding: 0;
+}
+#examples button {
+  margin: 4px 0;
+}
+#examples:not(:has(button:not([hidden]))) {
+  display: none;
+}
+#gridHint.fieldWarning {
+  color: #ffb198;
+}
+#showForm.compact {
+  display: none;
+}
+#inputs .controls {
+  gap: 11px 12px;
+}
+#primary {
+  margin-top: 12px;
+}
+#inputs :is(input, select, button, summary) {
+  scroll-margin-block: 54px 126px;
+}
+#inputs .noMatches {
+  margin-bottom: 14px;
+}
+#inputs .settingsSection:first-of-type:not(div) {
+  margin-top: 13px;
+}
+#form .submit {
+  z-index: 3;
+}
+#form #status {
+  line-height: 1.38;
+}
+@media (min-width: 901px) {
+  main:has(#inputs) {
+    grid-template-columns: clamp(312px, 24.5vw, 360px) minmax(0, 1fr);
+    gap: clamp(14px, 1.4vw, 22px);
+  }
+  main aside.card:has(#inputs) {
+    position: sticky;
+    top: 12px;
+    max-height: max(460px, calc(100dvh - 108px));
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 17px 17px 0;
+  }
+  aside #form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  aside .head,
+  aside .submit,
+  #job {
+    flex-shrink: 0;
+  }
+  aside .settingsScroll {
+    overflow-y: auto;
+    min-height: 0;
+    scrollbar-color: #34546a transparent;
+    scrollbar-width: thin;
+    padding: 0 4px;
+  }
+  .settingsSearch {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: 0 -8px 0 5px var(--panel);
+  }
+  #form .submit {
+    position: static;
+    padding-block: 12px;
+  }
+  #job:has(#status:not(:empty)) {
+    padding-bottom: 12px;
+  }
+  #job #status {
+    margin-top: 0;
+  }
+  #form:has(#run[hidden]) .submit:has(> #run:only-child) {
+    display: none;
+  }
+}
+@media (min-width: 901px) and (max-width: 1070px) {
+  main:has(#inputs) {
+    grid-template-columns: 297px minmax(0, 1fr);
+    padding-inline: 14px;
+  }
+  main aside.card:has(#inputs) {
+    padding-inline: 12px;
+  }
+  .bar {
+    gap: 15px;
+  }
+  .bar nav,
+  .bar .actions {
+    gap: 10px;
+  }
+  .bar nav a {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 900px) {
+  #showForm.compact {
+    display: inline;
+    margin-left: auto;
+  }
+  #form:not(.visible) #inputs,
+  #form:not(.visible) #reset,
+  #form:not(.visible) #run {
+    display: none;
+  }
+  #form:not(.visible) .submit:not(:has(progress:not([hidden]))):not(:has(.error)) {
+    display: none;
+  }
+  #form:not(.visible) .submit {
+    border-top: 0;
+  }
+  #form.visible .submit {
+    position: sticky;
+    bottom: 0;
+    padding-block: 10px;
+  }
+  #form.visible #run,
+  #form.visible #cancel {
+    max-width: none;
+  }
+  #form .settingsSearch {
+    max-width: 420px;
+  }
+  .settingsGuide {
+    font-size: 12px;
+  }
+  .settingEntry select,
+  .settingEntry input[type="number"] {
+    font-size: 15px;
+    min-height: 41px;
+  }
+}
+@media (max-width: 600px) {
+  .bar nav {
+    gap: 3px;
+  }
+  .bar nav a {
+    font-size: 12px;
+    padding: 0 2px;
+    white-space: nowrap;
+  }
+  #inputs .controls {
+    gap: 11px 9px;
+  }
+  .settingLabel {
+    gap: 4px;
+  }
+}
+@media (max-width: 365px) {
+  .bar nav a,
+  .bar a#openForms {
+    font-size: 11px;
+    padding: 0;
+  }
+  .bar nav {
+    gap: 3px;
+  }
+  .settingEntry select {
+    font-size: 13px;
+  }
+}

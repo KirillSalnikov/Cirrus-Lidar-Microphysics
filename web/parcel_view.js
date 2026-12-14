@@ -216,24 +216,35 @@ export class Volume {
     if ($(this.modeName).disabled) this.mode("overview");
     this.request();
   }
-  async load(id) {
-    if (this.cache.has(id)) return;
+  load(id) {
+    if (this.cache.has(id)) return this.cache.get(id);
     if (this.cache.size >= 8) this.cache.delete(this.cache.keys().next().value);
     const key = this.key;
-    this.cache.set(id, null);
-    try {
-      const response = await fetch("/api/parcel/shape/" + key + "/" + id);
-      if (!response.ok) throw Error();
-      const mesh = await response.json();
-      if (this.key !== key) return;
-      this.cache.set(
-        id,
-        mesh.triangles.map((a) => (a ? new Float32Array(bytes(a).buffer) : null)),
-      );
-    } catch {
-      if (this.key === key) this.cache.set(id, false);
+    const pending = fetch("/api/parcel/shape/" + key + "/" + id)
+      .then((response) => {
+        if (!response.ok) throw Error();
+        return response.json();
+      })
+      .then((mesh) => mesh.triangles.map((a) => (a ? new Float32Array(bytes(a).buffer) : null)))
+      .catch(() => false);
+    this.cache.set(id, pending);
+    pending.then((frames) => {
+      if (this.cache.get(id) !== pending) return;
+      this.cache.set(id, frames);
+      this.request();
+    });
+    return pending;
+  }
+  async faces(id, t, d) {
+    if (this.cache.get(id) === false) this.cache.delete(id);
+    const frames = await this.load(id);
+    const raw = frames?.[t];
+    if (!raw) throw Error();
+    const triangles = [];
+    for (let i = 0; i < raw.length; i += 9) {
+      triangles.push([0, 3, 6].map((j) => Array.from(raw.subarray(i + j, i + j + 3), (x) => x * d)));
     }
-    this.request();
+    return triangles;
   }
   request() {
     if (!this.frame)

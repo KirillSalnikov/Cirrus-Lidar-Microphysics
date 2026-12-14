@@ -1,3 +1,4 @@
+import { guideControls } from "./guidance.js";
 export function rotationPlot({ $, fmt, sci, view, dialog, entry, select, mode, family, scatteringPage }) {
   const { rotation: series, particles: p, shot, patch } = view.data;
   const ids = p.id.map((_, i) => i).filter((i) => p.rotating[i]);
@@ -169,6 +170,7 @@ export function transferPanel({ $, r, fmt, val, dialog, entry }) {
     $("pathShare").innerHTML = pct(part);
     $("directBar").style.width = (1 - (part ?? 0)) * 100 + "%";
   };
+  guideControls(panel);
   $("maxOrder").oninput = update;
   update();
   $("openOrders").onclick = () =>

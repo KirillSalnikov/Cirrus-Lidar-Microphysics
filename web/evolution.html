@@ -6,6 +6,9 @@
     <title>Эволюция облака · Cirrus Lab</title>
     <link rel="icon" href="/logo.svg" />
     <link rel="stylesheet" href="/evolution.css" />
+    <link rel="stylesheet" href="/crystal.css" />
+    <link rel="stylesheet" href="/help.css" />
+    <link rel="stylesheet" href="/settings.css" />
     <script type="module" src="/evolution.js"></script>
   </head>
   <body>
@@ -18,6 +21,7 @@
           <a href="/">Облако</a>
           <a href="/evolution" aria-current="page">Эволюция</a>
           <a href="/parcel">Облако 3D</a>
+          <a id="openForms" href="/forms">Формы</a>
           <a href="/#beam">Рассеяние</a>
         </nav>
         <div class="actions">
@@ -31,44 +35,60 @@
         <form id="form">
           <div class="head">
             <h2>Параметры</h2>
+            <button
+              class="link compact"
+              type="button"
+              id="showForm"
+              aria-expanded="false"
+              aria-controls="inputs"
+            >
+              Изменить
+            </button>
             <button type="button" class="link" id="reset">Сбросить</button>
           </div>
-          <fieldset id="inputs" disabled>
-            <div class="controls" id="primary"></div>
-            <p id="engineNote" class="hint"></p>
-            <button type="button" id="example" class="outline" hidden>Открыть готовый опыт MBS-fast</button>
-            <button type="button" id="meshExample" class="outline" hidden>
-              Рост и угловая сетка · 120 с
-            </button>
-            <button type="button" id="angularExample" class="outline" hidden>
-              Угловая сетка MBS-fast · 0 с
-            </button>
-            <details open>
-              <summary>Воздух и рост</summary>
-              <div id="air" class="controls"></div>
-              <p id="numberHint" class="hint"></p>
-            </details>
-            <details>
-              <summary>Перенос и столкновения</summary>
-              <div id="transport" class="controls"></div>
-            </details>
-            <details>
-              <summary>Формы и ориентации</summary>
-              <div id="shapes" class="controls"></div>
-              <p class="hint">
-                Угловая сетка доступна в MBS-fast для случайных ориентаций. Для её расчёта потребуется
-                дополнительное время.
-              </p>
-            </details>
-            <details>
-              <summary>Пучок и атмосфера</summary>
-              <div id="beam" class="controls"></div>
-            </details>
-            <details>
-              <summary>Приёмник и шум</summary>
-              <div id="detector" class="controls"></div>
-            </details>
-          </fieldset>
+          <div class="settingsScroll">
+            <fieldset id="inputs" disabled>
+              <div class="settingNote" id="note-primary">
+                <p id="engineNote" class="hint"></p>
+                <details id="examples">
+                  <summary>Готовые опыты MBS-fast</summary>
+                  <button type="button" id="example" class="outline" hidden>Трассировка · 120 с</button>
+                  <button type="button" id="meshExample" class="outline" hidden>
+                    Рост и угловая сетка · 120 с
+                  </button>
+                  <button type="button" id="angularExample" class="outline" hidden>
+                    Угловая сетка · 0 с
+                  </button>
+                </details>
+              </div>
+              <div class="settingNote" id="note-population"><p id="numberHint" class="hint"></p></div>
+              <div class="settingNote" id="note-air"><p class="hint" id="airHint"></p></div>
+              <div class="settingNote" id="note-growth">
+                <p class="hint">
+                  Торцы задают рост вдоль оси, боковые грани меняют ширину. Для просмотра потока откройте
+                  «Поверхность кристалла» в результатах.
+                </p>
+              </div>
+              <div class="settingNote" id="note-transport">
+                <p class="hint">
+                  Воздух переносит пар и лёд. Кристаллы дополнительно оседают со скоростью, зависящей от их
+                  размера, массы и площади.
+                </p>
+              </div>
+              <div class="settingNote" id="note-shapes">
+                <p class="hint">
+                  Доля ориентированных задаётся среди одиночных пластинок размером 100–3000 мкм. Угловая сетка
+                  доступна в MBS-fast при случайной ориентации.
+                </p>
+              </div>
+              <div class="settingNote" id="note-detector">
+                <p class="hint">
+                  Фон и тёмный ток на один импульс и 100 м. Считывание после каждой пары импульсов.
+                </p>
+              </div>
+              <div class="settingNote" id="note-numerics"><p class="hint" id="gridHint"></p></div>
+            </fieldset>
+          </div>
           <div class="submit">
             <button id="run" type="submit" disabled>Рассчитать</button>
             <button id="cancel" type="button" hidden>Остановить</button>
@@ -175,7 +195,7 @@
             </div>
           </section>
           <details class="card" id="surfacePanel">
-            <summary>Рост на поверхности отдельного кристалла</summary>
+            <summary>Форма и рост отдельного кристалла</summary>
             <p id="surfaceNote" class="hint" role="status"></p>
             <div id="surfaceBody" hidden>
               <div class="surfaceControls">
@@ -198,6 +218,7 @@
                   >Цвет граней<select id="surfaceQuantity">
                     <option value="normal_nm_s">Скорость, нм/с</option>
                     <option value="sigma_pct">Пересыщение, %</option>
+                    <option value="basal_fraction">Базальная кинетика, %</option>
                   </select></label
                 >
               </div>
@@ -217,6 +238,7 @@
                 <div>
                   <div id="surfaceMetrics"></div>
                   <div class="surfaceActions">
+                    <button type="button" class="link" id="viewShape" disabled>Просмотр формы ↗</button>
                     <button class="link" id="surfaceReset" type="button">Сбросить ракурс</button>
                     <button class="outline" type="button" id="surfaceExport">Грани CSV ↓</button>
                   </div>

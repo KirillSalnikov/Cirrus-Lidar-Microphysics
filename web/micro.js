@@ -1,3 +1,4 @@
+import { guideControls } from "./guidance.js";
 export function microphysics({ $, dialog, fmt, sci, entry, query, view, request, update, current, family }) {
   const num = (x, unit = "") => (x !== 0 && Math.abs(x) < 0.001 ? sci(x) : fmt(x, 3)) + unit;
   const signed = (x, d = 3) => (x > 0 ? "+" : "") + fmt(x, d);
@@ -211,6 +212,7 @@ export function microphysics({ $, dialog, fmt, sci, entry, query, view, request,
           entry("Установившаяся скорость по z", signed(w - r.fall_m_s, 4) + " м/с") +
           entry("Смещение за 60 с", signed(60 * w - r.fall_60_m, 2) + " м");
       };
+      guideControls(el);
       if (wind !== null) $("draft").value = wind;
       for (const button of el.querySelectorAll("[data-pick]"))
         button.onclick = () => motion(button.dataset.pick, +$("draft").value);

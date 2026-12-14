@@ -285,6 +285,24 @@ def upper_radii(column, levels, radius_um):
     return radius0 * np.interp(mid, np.asarray(obs["level_m"])[ok], scale)
 
 
+def upper_intervals(obs, ztop):
+    """Upper ice profile shared by the solver and the interactive settings."""
+    # A monotone partition of the optical depth above the simulated layers.
+    # The last remaining overburden is assigned to the highest available level.
+    levels = np.array(obs["level_m"])
+    levels = np.r_[ztop, levels[levels > ztop]]
+    tau = np.interp(levels, obs["level_m"], obs["tau_ice_above"])
+    halo = np.maximum(0, -np.diff(tau, append=0))
+    if halo.sum() == 0:
+        halo[0] = 1
+    return levels, halo
+
+
+def equivalent_radius(radii, weights):
+    """Single radius giving the same mean squared diffraction angle, in µm."""
+    return float(1e6 * np.sqrt(weights.sum() / np.sum(weights / radii**2)))
+
+
 def _atmosphere(column, snapshot, optics, receiver, idx, distance, ds, cosine):
     """One-way optical depths and the radial spread per forward event."""
     a = column.air
@@ -298,14 +316,7 @@ def _atmosphere(column, snapshot, optics, receiver, idx, distance, ds, cosine):
     other_top = max(0.0, top("tau_particles_above") - ice_top)
     if receiver.above_tau is not None:
         ice_top, other_top = receiver.above_tau, 0.0
-    # A monotone partition of the optical depth above the simulated layers.
-    # The last remaining overburden is assigned to the highest available level.
-    levels = np.array(obs["level_m"])
-    levels = np.r_[ztop, levels[levels > ztop]]
-    tau = np.interp(levels, obs["level_m"], obs["tau_ice_above"])
-    halo = np.maximum(0, -np.diff(tau, append=0))
-    if halo.sum() == 0:
-        halo[0] = 1
+    levels, halo = upper_intervals(obs, ztop)
     halo *= ice_top / halo.sum() / cosine
     locations = (ztop - 0.5 * (levels + np.r_[levels[1:], levels[-1]])) / cosine
     ice_top /= cosine
@@ -343,7 +354,7 @@ def _atmosphere(column, snapshot, optics, receiver, idx, distance, ds, cosine):
         - 2 * distance * (angular_depth @ locations)
         + angular_depth @ (locations**2)
     )
-    radius_eq = float(1e6 * np.sqrt(halo.sum() / np.sum(halo / radii**2))) if ice_top else None
+    radius_eq = equivalent_radius(radii, halo) if ice_top else None
     inc = (optics.alpha * width2)[idx] * ds
     lower = sum(
         coef * distance ** (2 - k) * np.cumsum(inc * distance**k)

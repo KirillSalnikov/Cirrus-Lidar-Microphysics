@@ -1,0 +1,408 @@
+/* Shared between the library and the exact simulation-frame inspector. */
+.iceViewer,
+dialog.iceDialog {
+  --ic-accent: #70e5eb;
+  --ic-muted: #afc3d9;
+  --ic-line: #294057;
+  color: #edf5ff;
+  min-width: 0;
+  font:
+    14px/1.45 Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.iceViewer [hidden],
+.iceDialog [hidden] {
+  display: none !important;
+}
+.iceViewer {
+  container-type: inline-size;
+}
+.iceBar,
+.iceModes,
+.iceViews,
+.iceExports,
+.iceFoot,
+.iceHeading,
+.iceActions,
+.icePick,
+.icePick > div,
+.iceZoom,
+.iceHint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.iceBar,
+.iceFoot,
+.iceHeading,
+.iceActions {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.iceBar {
+  margin-bottom: 12px;
+}
+.iceViewer button,
+.iceDialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: none;
+  color: var(--ic-muted);
+  font:
+    500 13px/1.2 Inter,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  padding: 7px 11px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.iceViewer button svg,
+.iceDialog button svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.iceViewer button:hover,
+.iceDialog button:hover {
+  color: white;
+  background: #1a3043;
+}
+.iceViewer button[aria-pressed="true"],
+.iceDialog button[aria-pressed="true"] {
+  background: #1b3d4c;
+  color: var(--ic-accent);
+  box-shadow: inset 0 0 0 1px #2c5e70;
+}
+.iceViewer :focus-visible,
+.iceDialog :focus-visible {
+  outline: 2px solid var(--ic-accent);
+  outline-offset: 1px;
+}
+.iceModes,
+.iceZoom,
+.iceViews {
+  background: #0b1624ed;
+  border: 1px solid var(--ic-line);
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+}
+.iceExports {
+  gap: 3px;
+}
+.iceExports button {
+  padding-inline: 7px;
+}
+.iceExports svg {
+  color: var(--ic-accent);
+}
+.iceStage {
+  position: relative;
+  border: 1px solid var(--ic-line);
+  border-radius: 12px;
+  height: clamp(395px, 51dvh, 720px);
+  background: #0b1725;
+}
+.iceStage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  border-radius: inherit;
+}
+.iceStage canvas:active {
+  cursor: grabbing;
+}
+.iceViews,
+.iceZoom {
+  position: absolute;
+}
+.iceViews {
+  left: 12px;
+  top: 12px;
+}
+.iceViews button {
+  font-size: 12px;
+  min-height: 27px;
+  padding: 5px 9px;
+}
+.iceZoom {
+  top: 12px;
+  right: 12px;
+  flex-direction: column;
+}
+.iceViewer button.iceIcon,
+.iceDialog button.iceIcon {
+  padding: 0;
+  width: 33px;
+  height: 33px;
+}
+.iceHint {
+  white-space: nowrap;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #08121fe8;
+  color: #d9ecff;
+  font-size: 12px;
+  pointer-events: none;
+}
+.iceHint i {
+  display: block;
+  background: linear-gradient(90deg, #7160e2, #53cae3, #ffd57a);
+  height: 6px;
+  width: clamp(40px, 11cqi, 106px);
+  border-radius: 8px;
+}
+.iceFoot {
+  padding-top: 12px;
+  font-size: 12px;
+  color: var(--ic-muted);
+  gap: 4px 8px;
+  min-height: 30px;
+}
+.iceLegend {
+  color: #dae9f9;
+}
+.iceReadout {
+  text-align: right;
+}
+.iceViewer[aria-busy="true"] {
+  opacity: 0.35;
+  pointer-events: none;
+}
+dialog.iceDialog {
+  width: min(940px, 95vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  padding: 18px 22px;
+  background: #101d2c;
+  border: 1px solid #34516a;
+  border-radius: 18px;
+  overscroll-behavior: contain;
+}
+dialog.iceDialog::backdrop {
+  background: #010810ca;
+  backdrop-filter: blur(6px);
+}
+.iceHeading {
+  margin: 0 0 16px;
+  flex-wrap: nowrap;
+}
+.iceHeading > div {
+  min-width: 0;
+}
+.iceHeading small {
+  color: var(--ic-accent);
+  font-size: 12px;
+}
+.iceHeading h2 {
+  margin: 3px 0 0;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  font-size: 21px;
+}
+.iceHeading button.iceIcon {
+  background: #1a3043;
+  flex-shrink: 0;
+}
+.icePick {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.icePick > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.icePick select {
+  appearance: auto;
+  min-width: 0;
+  width: 100%;
+  font-size: 14px;
+  border-radius: 8px;
+  background: #0b1624;
+  color: #edf5ff;
+  border: 1px solid #34516a;
+  padding: 7px 9px;
+  min-height: 36px;
+}
+.icePick button.iceIcon {
+  background: #1d3246;
+}
+.icePending {
+  font-size: 14px;
+  color: #ffca91;
+  padding-bottom: 8px;
+}
+.iceDialog .iceStage {
+  height: clamp(270px, 49dvh, 620px);
+}
+.iceInfo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0;
+  color: var(--ic-muted);
+  font-size: 12px;
+}
+.iceInfo b {
+  display: block;
+  color: white;
+  font-size: 15px;
+  font-weight: 550;
+  margin-top: 3px;
+}
+.iceActions {
+  border-top: 1px solid var(--ic-line);
+  padding-top: 13px;
+  font-size: 13px;
+}
+.iceActions a {
+  color: var(--ic-accent);
+  text-decoration: none;
+}
+.iceActions button.iceSelect {
+  background: var(--ic-accent);
+  color: #082136;
+  font-size: 14px;
+  padding: 10px 14px;
+  font-weight: 650;
+}
+.iceActions button.iceSelect:hover {
+  background: #a4f5f2;
+}
+#viewShape {
+  color: #74e9ee;
+  font-size: 13px;
+}
+#inspector #viewShape {
+  display: flex;
+  margin-bottom: 9px;
+  justify-content: center;
+  width: 100%;
+  padding: 7px 9px;
+  background: #153344;
+  border: 1px solid #2a5369;
+  border-radius: 7px;
+}
+@container (max-width:700px) {
+  .iceBar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px;
+  }
+  .iceModes {
+    grid-column: 1 / -1;
+  }
+  .iceModes button {
+    flex: 1;
+    padding: 5px 8px;
+  }
+  .iceExports {
+    grid-column: 2;
+  }
+  .iceReadout {
+    text-align: left;
+  }
+  .iceFoot {
+    flex-direction: column;
+    align-items: start;
+    min-height: 58px;
+  }
+  .iceHint {
+    justify-self: start;
+    padding: 6px;
+  }
+}
+@container (max-width:485px) {
+  .iceModes button {
+    min-width: 0;
+    padding: 5px 2px;
+    font-size: 12px;
+  }
+  .iceModes button[data-render="sigma_pct"] {
+    flex: 0.6;
+  }
+  .iceModes,
+  .iceZoom,
+  .iceViews {
+    gap: 1px;
+    padding: 2px;
+  }
+  .iceZoom {
+    top: 56px;
+    right: 6px;
+  }
+  .iceViews {
+    top: 8px;
+    left: 8px;
+  }
+  .iceViews button {
+    padding: 5px 8px;
+  }
+  .iceHint {
+    font-size: 11px;
+    padding: 6px;
+    white-space: normal;
+    gap: 4px;
+  }
+  .iceHint i {
+    width: clamp(22px, 8cqi, 50px);
+  }
+  .iceExports button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+  .iceViewer button.iceIcon {
+    height: 30px;
+    width: 30px;
+  }
+  .iceStage {
+    height: clamp(320px, 47dvh, 480px);
+  }
+}
+@media (max-width: 620px) {
+  dialog.iceDialog {
+    width: 97vw;
+    max-width: 97vw;
+    max-height: 97dvh;
+    padding: 12px;
+  }
+  .iceHeading h2 {
+    font-size: 17px;
+  }
+  .iceHeading {
+    margin-bottom: 10px;
+  }
+  .icePick {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .iceInfo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .iceInfo b {
+    font-size: 14px;
+  }
+  .iceActions {
+    justify-content: center;
+    gap: 12px;
+  }
+  .iceSelect {
+    width: 100%;
+  }
+}

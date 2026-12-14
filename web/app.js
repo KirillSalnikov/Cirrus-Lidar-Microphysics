@@ -1,3 +1,5 @@
+import { guideControls } from "./guidance.js";
+import { openSample } from "./crystal.js";
 import { meshGap } from "./gap.js";
 import { rotationPlot } from "./dynamics.js";
 import { microphysics } from "./micro.js";
@@ -489,7 +491,9 @@ function select(i) {
   if (patch.count) $("toParcel").href = $("toParcel").href.split("&particle=")[0] + "&particle=" + p.id[i];
   view.redraw();
 
-  $("particle").disabled = !patch.count;
+  $("previewCrystal").disabled = $("viewShape").disabled = $("particle").disabled = !patch.count;
+  $("openForms").href = "/forms?case=" + view.data.shot.case;
+  $("processLink").href = $("toParcel").href.split("#")[0] + "#growth";
   micro.select(i);
   if (!patch.count) {
     $("habit").textContent = "Проба пуста";
@@ -541,6 +545,7 @@ function mode(name) {
 function dialog(title, html) {
   $("modalTitle").textContent = title;
   $("content").innerHTML = html;
+  guideControls($("content"));
   $("modal").showModal();
   $("modal").scrollTop = 0;
 }
@@ -953,6 +958,25 @@ async function start() {
   };
   for (let el of document.querySelectorAll("[data-mode]")) el.onclick = () => mode(el.dataset.mode);
   $("particle").onclick = () => mode("patch");
+  $("previewCrystal").onclick = $("viewShape").onclick = () => {
+    if (!view.data?.patch.count) return;
+    const { particles, shot } = view.data,
+      meshes = view.meshes;
+    openSample({
+      labels: catalog.families,
+      particles,
+      index: view.selected,
+      source: "Проба · " + shot.case.toUpperCase(),
+      flight: shot.case,
+      select: (i) => {
+        if (view.data.particles === particles) {
+          mode("patch");
+          select(i);
+        }
+      },
+      read: (i) => ({ vertices_um: meshes[i].map((face) => face.map((v) => Array.from(v))) }),
+    });
+  };
   $("specs").onclick = specs;
   $("method").onclick = () => (scatteringPage.active() ? scatteringPage.help() : method());
   $("explain").onclick = () => method(true);
