@@ -336,7 +336,7 @@ export function scattering({
       stat("", "Деполяризация", r.depolarization === null ? "—" : val(100 * r.depolarization), "%"),
       stat(
         "",
-        r.photons_range ? "Фотонов на апертуре" : "Доля энергии",
+        r.photons_range ? (scope === "beam" ? "Фотонов от ядра пучка" : "Фотонов на апертуре") : "Доля энергии",
         r.photons_range ? range(r.photons_range) : val(r.received_fraction),
         "",
       ),
@@ -390,7 +390,12 @@ export function scattering({
       entry("Поперечная доля", val(r.cross_fraction)) +
       (r.aligned_plates ? entry("Вклад ориентированных", fraction(r.aligned_plates.share)) : "") +
       entry("Энергия, Дж", range(r.received_J_range)) +
-      entry("Фотоны с ослаблением в слое", range(r.segment_single_scattering.photons_range)) +
+      entry(scope === "beam" ? "Ядро с ослаблением, фотонов" : "Фотоны с ослаблением в слое", range(r.segment_single_scattering.photons_range)) +
+      (r.uniform_full_fov?.photons_range
+        ? entry("Всё поле зрения, фотонов", range(r.uniform_full_fov.photons_range)) +
+          entry("С ослаблением в слое, фотонов", range(r.uniform_full_fov.segment_photons_range)) +
+          entry("Всё поле / ядро · интеграл", fmt(r.uniform_full_fov.ratio_to_core, 4))
+        : "") +
       entry("Оптическая толщина τ", val(r.beam.optical_depth)) +
       (r.beta_linear_m_sr != null ? entry("β (+Q), Мм⁻¹ ср⁻¹", fmt(r.beta_linear_m_sr * 1e6, 3)) : "") +
       (r.beta_unpolarized_m_sr !== null

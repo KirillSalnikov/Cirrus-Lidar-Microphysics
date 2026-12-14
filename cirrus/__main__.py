@@ -14,7 +14,10 @@ from .physics import evolve, fall_speed
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Генератор частиц перистого облака")
+    parser = argparse.ArgumentParser(
+        description="Генератор частиц перистого облака",
+        epilog="Для вертикальной колонки с переносом, тепловой связью и ATLID выполните python -m cirrus.evolution --help",
+    )
     parser.add_argument(
         "--median-um",
         type=float,

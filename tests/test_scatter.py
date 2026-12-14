@@ -145,6 +145,17 @@ def test_moving_probe_keeps_beam_only(monkeypatch):
     assert output.shape == (12000, 2, 4, 4)
 
 
+def test_foreign_solver_cannot_reuse_archived_matrices(monkeypatch):
+    import sys
+
+    s = sample(Shot(), "beam", mode="fast", sampling="guided")
+    monkeypatch.setenv("MBS_FAST_BIN", "/missing/mbs_po")
+    assert reference(s, 12) is not None
+    # Only the file digest is consulted. No executable is launched by reference().
+    monkeypatch.setenv("MBS_FAST_BIN", sys.executable)
+    assert reference(s, 12) is None
+
+
 def test_real_fixed_orientation_reproduces_reference():
     exe = executable()
     s = sample(Shot(), "crystal", 113)

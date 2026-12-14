@@ -171,7 +171,6 @@ h2 {
 }
 .heading .icon {
   margin-left: auto;
-  margin-right: -7px;
   color: var(--mute);
 }
 .row,
@@ -1051,5 +1050,71 @@ aside input[type="range"] {
   }
   aside .heading {
     gap: 5px;
+  }
+}
+.distanceTools {
+  position: absolute;
+  top: 70px;
+  left: 18px;
+  right: auto;
+  max-width: calc(100% - 36px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 7px 10px;
+  color: #cee4ef;
+  font-size: 12px;
+}
+.distanceTools label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+}
+.distanceTools input {
+  margin: 0;
+  accent-color: var(--aqua);
+  width: 14px;
+  height: 14px;
+}
+.distanceTools button,
+#distances .link {
+  font-size: 12px;
+  padding: 3px 0;
+}
+#distances {
+  display: flex;
+  align-items: center;
+  gap: 7px 15px;
+  flex-wrap: wrap;
+  padding: 11px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+#distances > div {
+  flex: 1 1 270px;
+  display: grid;
+  gap: 4px;
+}
+#nearestReading {
+  color: #ffd096;
+  font-weight: 550;
+}
+#nearestMean,
+#spacingInfo {
+  font-size: 12px;
+  color: var(--mute);
+}
+@media (max-width: 560px) {
+  .distanceTools {
+    left: 10px;
+    top: 61px;
+    max-width: calc(100% - 20px);
+    gap: 5px 8px;
+    padding: 4px 8px;
+  }
+  #distances {
+    padding: 10px 12px;
   }
 }

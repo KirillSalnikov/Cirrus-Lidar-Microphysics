@@ -8,6 +8,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import numpy as np
 
+from .evolution_web import Experiments
 from .lidar import (
     N_MACRO,
     ROOT,
@@ -22,9 +23,24 @@ from .lidar import (
     trajectory,
 )
 from .scatter import EXAMPLE_KEYS, EXAMPLES, Jobs, solver_info
+from .spacing import patch_neighbors
+from .parcel_web import ParcelJobs
 
 JOBS = Jobs()
+EVOLUTION = Experiments()
+PARCELS = ParcelJobs()
 ASSETS = {
+    "/parcel": ("parcel.html", "text/html"),
+    "/parcel.js": ("parcel.js", "text/javascript"),
+    "/gap.js": ("gap.js", "text/javascript"),
+    "/profile_link.js": ("profile_link.js", "text/javascript"),
+    "/parcel_plots.js": ("parcel_plots.js", "text/javascript"),
+    "/parcel_view.js": ("parcel_view.js", "text/javascript"),
+    "/parcel.css": ("parcel.css", "text/css"),
+    "/evolution": ("evolution.html", "text/html"),
+    "/evolution.js": ("evolution.js", "text/javascript"),
+    "/surface.js": ("surface.js", "text/javascript"),
+    "/evolution.css": ("evolution.css", "text/css"),
     "/scice": ("scice.html", "text/html"),
     "/scice.js": ("scice.js", "text/javascript"),
     "/scice.css": ("scice.css", "text/css"),
@@ -71,6 +87,10 @@ def params(query):
 
 
 def response(path, query):
+    if path == "/api/parcel" or path.startswith("/api/parcel/"):
+        return PARCELS.response(path, query)
+    if path == "/api/evolution" or path.startswith("/api/evolution/"):
+        return EVOLUTION.response(path)
     if path in ("/api/scice", "/scice-particles.csv"):
         from .scice_app import query_model
 
@@ -131,6 +151,29 @@ def response(path, query):
         shot, i = params(query)
         if path == "/api/scene":
             data = scene(shot)
+            data["neighbors"] = patch_neighbors(shot.case, shot.seed, shot.median_um, shot.gamma_k)
+        elif path == "/api/neighbors.csv":
+            from .lidar import to_csv
+
+            _, center, ids, shapes, xyz, _ = cloud_patch(shot)
+            nb = patch_neighbors(shot.case, shot.seed, shot.median_um, shot.gamma_k)
+            delta = np.asarray(nb["delta_mm"]).reshape(-1, 3)
+            local = 1e3 * (xyz - center)
+            fields = {
+                "id": ids,
+                "diameter_um": shapes.d * 1e6,
+                **{k + "_mm": x for k, x in zip("xyz", local.T, strict=True)},
+                "nearest_id": nb["id"],
+                "nearest_diameter_um": nb["diameter_um"],
+                **{
+                    "nearest_" + k + "_mm": x for k, x in zip("xyz", (local + delta).T, strict=True)
+                },
+                "nearest_in_probe": [int(v >= 0) for v in nb["index"]],
+                "distance_mm": nb["distance_mm"],
+                "gap_lower_mm": nb["gap_lower_mm"],
+                "inside_only_mm": nb["inside_only_mm"],
+            }
+            return "text/csv; charset=utf-8", to_csv(fields).encode()
         elif path == "/api/dynamics":
             data = trajectory(shot, i)
         elif path == "/api/points":
@@ -163,14 +206,42 @@ def response(path, query):
 class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         parts = urlsplit(self.path)
+        action = "evolution" if parts.path.startswith("/api/evolution") else "scatter"
+        if parts.path.startswith("/api/parcel"):
+            action = "parcel"
         if (
-            self.headers.get("X-Cirrus-Action") != "scatter"
+            self.headers.get("X-Cirrus-Action") != action
             or self.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin"
         ):
             self.send_error(403)
             return
         try:
-            if parts.path == "/api/scatter":
+            replay_path = "/api/evolution/replay/"
+            if parts.path == "/api/parcel" or parts.path.startswith(
+                ("/api/parcel/scan/", "/api/parcel/compare/")
+            ):
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 16384:
+                    raise ValueError("Некорректная длина запроса")
+                parent = parts.path.rsplit("/", 1)[1] if parts.path != "/api/parcel" else None
+                result = PARCELS.start(
+                    self.rfile.read(size),
+                    parent=parent,
+                    scan=parts.path.startswith("/api/parcel/scan/"),
+                )
+            elif parts.path.startswith("/api/parcel/cancel/"):
+                result = PARCELS.cancel(parts.path.removeprefix("/api/parcel/cancel/"))
+            elif parts.path == "/api/evolution" or parts.path.startswith(replay_path):
+                size = int(self.headers.get("Content-Length", "0"))
+                if not 0 < size <= 16384:
+                    raise ValueError("Некорректная длина запроса")
+                source = (
+                    parts.path[len(replay_path) :] if parts.path.startswith(replay_path) else None
+                )
+                result = EVOLUTION.start(self.rfile.read(size), source)
+            elif parts.path.startswith("/api/evolution/cancel/"):
+                result = EVOLUTION.cancel(parts.path.removeprefix("/api/evolution/cancel/"))
+            elif parts.path == "/api/scatter":
                 args = dict(parse_qsl(parts.query, strict_parsing=True, max_num_fields=32))
                 scope = args.pop("scope", "patch")
                 depth = int(args.pop("depth", "8"))
@@ -187,6 +258,9 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send_error(404)
                 return
+        except FileNotFoundError:
+            self.send_error(404)
+            return
         except ValueError as exc:
             self.reply("application/json", json.dumps({"message": str(exc)}).encode(), 400)
             return
@@ -218,6 +292,21 @@ class Handler(BaseHTTPRequestHandler):
             name = "cirrus-scatter" if self.path.startswith("/api/scatter/") else "cirrus-lidar"
             if self.path.startswith("/examples/"):
                 name = urlsplit(self.path).path.split("/")[-1][:-4]
+            elif self.path.startswith("/api/parcel/"):
+                name = "cirrus-parcel"
+                if urlsplit(self.path).path.endswith("/controls.zip"):
+                    name += "-controls"
+                elif "/example-" in self.path:
+                    name += "-" + urlsplit(self.path).path.rsplit("/example-", 1)[-1].removesuffix(
+                        ".zip"
+                    )
+            elif self.path.startswith("/api/evolution/"):
+                key = urlsplit(self.path).path.rsplit("/", 1)[-1]
+                name = "cirrus-column"
+                if key == "verification.zip":
+                    name += "-verification"
+                elif key.startswith("example-"):
+                    name += "-" + key.removeprefix("example-").removesuffix(".zip")
             self.send_header("Content-Disposition", f'attachment; filename="{name}.zip"')
         self.end_headers()
         try:

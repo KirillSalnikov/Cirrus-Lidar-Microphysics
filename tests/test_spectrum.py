@@ -107,7 +107,8 @@ def test_transient_and_light_export():
         assert b"fall_m_s" in head and b"terminal_drag_N" in head
 
 
-def test_spectra_and_initial_results():
+def test_spectra_and_initial_results(monkeypatch):
+    monkeypatch.setenv("MBS_FAST_BIN", "/missing/mbs_po")
     table = list(csv.DictReader(io.StringIO(response("/spectra.csv", "")[1].decode())))
     assert len(table) == 4
     for shot, entry in zip(GAMMA_SHOTS, table[1:], strict=True):

@@ -179,7 +179,7 @@ export class Viewer {
     };
   }
   zoom(f) {
-    this.factor = clamp(this.factor * f, 0.32, 5);
+    this.factor = clamp(this.factor * f, 0.32, this.mode === "patch" && $("naturalScale").checked ? 5000 : 5);
     this.redraw();
   }
   reset() {
@@ -450,11 +450,25 @@ export class Viewer {
       sn = Math.sin(this.pitch),
       ca = Math.cos(this.azimuth),
       sa = Math.sin(this.azimuth);
-    const scale = (this.factor * Math.min(h - 106, w - 52)) / 0.325;
-    const proj = (x, y, z) => [
-      w / 2 + scale * (x * ca - y * sa),
-      h / 2 + scale * ((x * sa + y * ca) * sn - z * cs),
-    ];
+    const natural = $("naturalScale").checked;
+    const centers = $("markCenters").checked;
+    const scale = (this.factor * Math.min(h - 166, w - 52)) / 0.325;
+    const [cx, cy, cz] = meta.center_m;
+    const focus = natural && meta.count ? clamp((this.factor - 1) / 1.2, 0, 1) : 0;
+    const origin = focus
+      ? [
+          (p.x_m[this.selected] - cx) * focus,
+          (p.y_m[this.selected] - cy) * focus,
+          (p.z_m[this.selected] - cz) * focus,
+        ]
+      : [0, 0, 0];
+    $("focusCrystal").textContent = this.factor > 5 ? "Весь куб" : "Приблизить";
+    const proj = (x, y, z) => {
+      x -= origin[0];
+      y -= origin[1];
+      z -= origin[2];
+      return [w / 2 + scale * (x * ca - y * sa), h / 2 + 19 + scale * ((x * sa + y * ca) * sn - z * cs)];
+    };
     grid(c, proj, 0.1, -0.1, 0.02);
     for (let dir of [-0.1, 0.1])
       for (let sign of [-0.1, 0.1]) {
@@ -466,7 +480,6 @@ export class Viewer {
           line(c, proj(...a), proj(...d), "#97c2dd88");
         }
       }
-    const [cx, cy, cz] = meta.center_m;
     const points = [];
     for (let i = 0; i < p.id.length; i++) {
       const x = p.x_m[i] - cx,
@@ -501,13 +514,22 @@ export class Viewer {
       let active = i === this.selected;
       if (!active && !p.in_core[i] && !$("fov").checked) continue;
       this.targets.push([x, y, i]);
-      const size = clamp(Math.cbrt(p.d_um[i] / 45) * 6.8, 3, 14) * clamp(this.factor, 0.7, 2.2);
+      const size = natural
+        ? scale * p.d_um[i] * 0.5e-6
+        : clamp(Math.cbrt(p.d_um[i] / 45) * 6.8, 3, 14) * clamp(this.factor, 0.7, 2.2);
+      if (x + size < 0 || x - size > w || y + size < 0 || y - size > h) continue;
       let bright = p.in_core[i];
-      if (bright) glow(c, x, y, size * 2.15, "rgba(45,204,247,.31)");
+      if (bright && !natural) glow(c, x, y, size * 2.15, "rgba(45,204,247,.31)");
+      if (centers && size < 1.6) {
+        c.fillStyle = bright ? "#7af5ff" : "#80a3c2";
+        c.beginPath();
+        c.arc(x, y, 1.35, 0, TAU);
+        c.fill();
+      }
       c.save();
       c.translate(x, y);
       c.globalAlpha = bright ? 0.65 + 0.35 * Math.sqrt(p.relative_fluence[i]) : 0.38;
-      const k = (2 * size) / p.d_um[i];
+      const k = natural ? scale * 1e-6 : (2 * size) / p.d_um[i];
       const projected = this.meshes[i].map((triangle) =>
         triangle.map(([u, v, z]) => {
           const f = u * sa + v * ca;
@@ -520,13 +542,32 @@ export class Viewer {
     }
     if (points.length) {
       const [x, y, i] = points.find((p) => p[2] === this.selected) || points[0];
+      const nb = this.data.neighbors;
+      if (nb && this.factor <= 12 && centers) {
+        const [u, v, s] = nb.delta_mm[i];
+        const q = proj(p.x_m[i] - cx + u / 1000, p.y_m[i] - cy + v / 1000, p.z_m[i] - cz + s / 1000);
+        line(c, [x, y], q, "#ffbd78", 1.5, nb.index[i] < 0 ? [4, 3] : []);
+        c.strokeStyle = "#ffbd78";
+        c.beginPath();
+        c.arc(q[0], q[1], 5, 0, TAU);
+        c.stroke();
+      }
       c.strokeStyle = "#fff";
       c.beginPath();
-      c.arc(x, y, 13, 0, TAU);
+      const radius = natural ? Math.max(7, scale * p.d_um[i] * 0.5e-6 + 5) : 13;
+      c.arc(x, y, radius, 0, TAU);
       c.stroke();
-      badge(c, clamp(x + 68, 66, w - 95), clamp(y - 33, 79, h - 65), fmt(p.d_um[i]) + " мкм", true);
+      badge(c, clamp(x + radius + 60, 66, w - 75), clamp(y - 27, 115, h - 83), fmt(p.d_um[i]) + " мкм", true);
     }
-    badge(c, w / 2, h - 68, meta.in_core + " из " + meta.count + " в пучке · куб 20 см");
+    const factor = (w < 475 ? 64 : 92) / scale;
+    const step = 10 ** Math.floor(Math.log10(factor));
+    const length = [5, 2, 1].find((v) => v * step <= factor) * step;
+    line(c, [19, h - 60], [19 + length * scale, h - 60], "#cce8f9", 2);
+    c.textAlign = "left";
+    c.fillStyle = "#d9ebff";
+    c.font = "12px system-ui";
+    c.fillText(length >= 0.001 ? fmt(1000 * length) + " мм" : fmt(1e6 * length) + " мкм", 19, h - 69);
+    if (w > 465) badge(c, w / 2, h - 68, meta.in_core + " из " + meta.count + " в пучке · куб 20 см");
   }
 }
 
@@ -562,7 +603,7 @@ export function thumbnail(canvas, mesh) {
 export function parseMeshes(buffer) {
   const vertices = new Float32Array(buffer),
     out = [];
-  for (let i = 0; i < vertices.length; ) {
+  for (let i = 0; i < vertices.length;) {
     const n = vertices[i++],
       mesh = [];
     for (let j = 0; j < n; j++) {

@@ -135,7 +135,9 @@ def test_shape_contrast_and_psd():
     assert abs(np.mean(p * plate.rows["size_weight"]) - eligible_fraction(pop)) < 0.001
 
 
-def test_saved_mixtures_and_report():
+def test_saved_mixtures_and_report(monkeypatch):
+    # Read the archived matrices even on machines with a different native build.
+    monkeypatch.setenv("MBS_FAST_BIN", "/missing/mbs_po")
     report = json.loads(response("/factors.json", "")[1])
     csvrows = list(csv.DictReader(io.StringIO(response("/factors.csv", "")[1].decode())))
     assert len(csvrows) == sum(len(v) for v in report.values() if isinstance(v, list))

@@ -33,9 +33,15 @@ def test_reproduce_input():
     for case in ("verify6", "verify2"):
         path = RAW / "colocated_data" / obs[case]["file"]
         assert verify(path) == obs[case]
-    for key in ("ccm", "earthcare"):
-        name, result = next(iter(obs[key]["files"].items()))
-        assert summarize_layers(layers(RAW / name)) == result
+
+
+@pytest.mark.parametrize("key", ["ccm", "earthcare"])
+def test_reproduce_satellite_layer(key):
+    # The four-file column download omits both of these independent products.
+    name, result = next(iter(observations()[key]["files"].items()))
+    if not (RAW / name).is_file():
+        pytest.skip(f"Optional input {name}")
+    assert summarize_layers(layers(RAW / name)) == result
 
 
 def test_saved_population():

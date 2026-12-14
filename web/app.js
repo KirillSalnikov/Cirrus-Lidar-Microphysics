@@ -1,3 +1,4 @@
+import { meshGap } from "./gap.js";
 import { rotationPlot } from "./dynamics.js";
 import { microphysics } from "./micro.js";
 import { scattering } from "./scatter.js";
@@ -145,6 +146,16 @@ if (["rotation", "multiple", "thick", "long"].includes(requested)) {
   if (requested === "thick") Object.assign(params, { length: 150, median_um: 180, gamma_k: 0.8 });
   $("accuracy").value = "fast";
   $("bounces").value = "12";
+}
+if (!requested) {
+  const values = new URLSearchParams(location.search);
+  const c = values.get("case"),
+    seed = Number(values.get("seed"));
+  if (["verify2", "verify6"].includes(c)) params.case = c;
+  if (values.has("seed") && Number.isInteger(seed) && seed >= 0 && seed <= 2147483647) params.seed = seed;
+  const m = Number(values.get("median_um")),
+    k = Number(values.get("gamma_k"));
+  if (m >= 20 && m <= 2000) Object.assign(params, { median_um: m, gamma_k: k >= 0.5 && k <= 20 ? k : 2 });
 }
 const scanParam = Number(new URLSearchParams(location.search).get("scan"));
 if (scanParam && Math.abs(scanParam) <= 10) params.scan = scanParam;
@@ -308,6 +319,22 @@ async function request(url, signal) {
   return res;
 }
 function update(delay = 0) {
+  $("toEvolution").href =
+    "/evolution?" + new URLSearchParams({ case: params.case, seed: params.seed, tilt: params.tilt ?? 3 });
+  const parcel = new URLSearchParams({ case: params.case, seed: params.seed, cluster: 0, calibrate: true });
+  if (params.median_um != null) {
+    parcel.set("median_um", params.median_um);
+    parcel.set("gamma_k", params.gamma_k ?? 2);
+  }
+  if (params.cloud === "dynamic") {
+    parcel.set("epsilon", params.epsilon ?? 0);
+    parcel.set("flow_seed", params.flow_seed ?? 0);
+  }
+  $("toParcel").href = "/parcel?" + parcel;
+  const general = new URLSearchParams(parcel);
+  general.delete("cluster");
+  general.delete("calibrate");
+  $("open3D").href = "/parcel?" + general;
   scatteringPage.pending();
   $("rotationPlot").disabled = true;
   $("inspectPlate").hidden = true;
@@ -397,6 +424,18 @@ function update(delay = 0) {
         if (Number.isInteger(i) && i >= 0 && i < data.patch.count) index = i;
         mode("patch");
       }
+      if (
+        !requested &&
+        version === 1 &&
+        !scatteringPage.active() &&
+        new URLSearchParams(location.search).has("particle")
+      ) {
+        const k = data.particles.id.indexOf(Number(new URLSearchParams(location.search).get("particle")));
+        if (k >= 0) {
+          index = k;
+          mode("patch");
+        }
+      }
       render();
       select(index);
       if (version === 1) {
@@ -415,6 +454,39 @@ function update(delay = 0) {
 function select(i) {
   const { particles: p, patch } = view.data;
   view.selected = i;
+  const nb = view.data.neighbors;
+  $("pickNeighbor").hidden = !nb || !(nb.index[i] >= 0);
+  $("nearestReading").textContent =
+    nb && patch.count
+      ? "До № " +
+        nb.id[i] +
+        " · " +
+        fmt(nb.distance_mm[i], 3) +
+        " мм" +
+        (nb.index[i] < 0 ? " · за пробой" : "")
+      : "Проба пуста";
+  $("nearestMean").textContent =
+    nb && patch.count
+      ? "Среднее в пробе " + fmt(nb.mean_mm, 2) + " мм · по Пуассону " + fmt(nb.poisson_mean_mm, 2) + " мм"
+      : "";
+  if (nb && patch.count) {
+    const j = nb.index[i];
+    const vertices = (k) => view.meshes[k].flat().flatMap((v) => Array.from(v));
+    const gap = j < 0 ? null : meshGap(vertices(i), vertices(j), nb.delta_mm[i], 0.001, 0.001);
+    $("spacingInfo").textContent =
+      "Между центрами · " +
+      (gap == null
+        ? "зазор пары ≥ " + fmt(Math.floor(nb.gap_lower_mm[i] * 1000) / 1000, 3)
+        : "зазор между гранями " + fmt(gap, 4)) +
+      " мм · в пробе " +
+      fmt(nb.realized_m3 / 1000, 3) +
+      " л⁻¹";
+  } else $("spacingInfo").textContent = "";
+  const query = new URLSearchParams({ case: view.data.shot.case, seed: view.data.shot.seed });
+  for (const k of ["median_um", "gamma_k"]) if (view.data.shot[k] != null) query.set(k, view.data.shot[k]);
+  $("distanceExport").href = "/api/neighbors.csv?" + query;
+  $("focusCrystal").disabled = !patch.count;
+  if (patch.count) $("toParcel").href = $("toParcel").href.split("&particle=")[0] + "&particle=" + p.id[i];
   view.redraw();
 
   $("particle").disabled = !patch.count;
@@ -454,6 +526,7 @@ function select(i) {
 }
 function mode(name) {
   view.mode = name;
+  $("distanceTools").hidden = $("distances").hidden = name !== "patch";
   view.reset();
   for (let el of document.querySelectorAll("[data-mode]"))
     el.setAttribute("aria-pressed", el.dataset.mode === name);
@@ -462,7 +535,7 @@ function mode(name) {
   $("help").textContent = {
     volume: "Перетащите для вращения",
     slice: "Нажмите, чтобы сместить пробу",
-    patch: "Нажмите на кристалл · масштаб увеличен",
+    patch: $("naturalScale").checked ? "Метки показывают центры" : "Кристаллы увеличены для видимости",
   }[name];
 }
 function dialog(title, html) {
@@ -654,14 +727,14 @@ function method(wave = false) {
     "<p>Для каждой частицы берётся местное направление. Если использовать одну ось для всех кристаллов, появится линейная ошибка фазы из-за наклона. Допущение относится к падающему полю. На вкладке «Рассеяние» MBS-fast рассчитывает отклик кристаллов. Для пучка дополнительно оценивается малоугловой перенос в слое. При ε выше нуля на наклон пластинок и столбиков влияет модель турбулентного поля. Когерентность между частицами и потери вне слоя исключены.</p>";
   const main =
     "<h3>Обзор и проба</h3><p>Выберите прибор и канал. Бирюзовый цвет условный для всех длин волн. Расходимость задаётся полным углом. Откройте «Сечение» и щёлкните в круге или рядом с ним, чтобы сдвинуть пучок относительно пробы. В режиме «Кристаллы» можно выбрать частицу. «Другой участок» извлекает новую случайную пробу.</p>" +
-    "<p>Фоновая дымка и точки вокруг пучка служат ориентиром. Внутри контура показана статистическая выборка из 12 000 представителей неоднородной по размерам, однородной по концентрации популяции. В пробе диаметры увеличены нелинейно для видимости, ориентации соответствуют типу облака. В режиме «Вращение в потоке» ориентации пластинок и сплошных столбиков при Re по полуоси до 10 вычисляются при заданной скорости оседания. Модель меняет ориентации при фиксированных координатах. В ручном режиме у квазигоризонтальных пластинок нормаль направлена вдоль (u, v, 1). Наклоны u и v независимы, с нулевым средним и стандартным отклонением tan σ. Угол вокруг нормали равномерный. У номера пластинки указан угол её оси к вертикали. Сетки соответствуют геометрии частиц. Яркость условна. Сечение показывает проекцию вдоль оси.</p>" +
+    "<p>Фоновая дымка и точки вокруг пучка служат ориентиром. Внутри контура показана статистическая выборка из 12 000 представителей неоднородной по размерам, однородной по концентрации популяции. В пробе по умолчанию действует физический масштаб. Отдельно можно скрыть метки центров или увеличить диаметры для видимости. Расстояния измерены в трёх измерениях между центрами с поиском по всему исходному кубу. Пунктир означает соседа вне пробы. Внутри пробы зазор выбранной пары измеряется между ближайшими участками поверхностей с учётом ориентации. За границей пробы ориентация соседа неизвестна, поэтому показана нижняя оценка по описанным сферам. Ориентации соответствуют типу облака. В режиме «Вращение в потоке» ориентации пластинок и сплошных столбиков при Re по полуоси до 10 вычисляются при заданной скорости оседания. Модель меняет ориентации при фиксированных координатах. В ручном режиме у квазигоризонтальных пластинок нормаль направлена вдоль (u, v, 1). Наклоны u и v независимы, с нулевым средним и стандартным отклонением tan σ. Угол вокруг нормали равномерный. У номера пластинки указан угол её оси к вертикали. Сетки соответствуют геометрии частиц. Яркость условна. Сечение показывает проекцию вдоль оси.</p>" +
     entry("Сценарий", params.case.toUpperCase()) +
     entry("Куб с 10⁹ частицами", fmt(a.width, 3) + " м") +
     entry("Концентрация", fmt(a.n) + " м⁻³") +
     entry("Ледность", fmt(a.iwc * 1e6, 3) + " мг/м³") +
     entry("Влажность по льду", fmt(a.rhi * 100) + " %") +
     entry("Блок № " + patch.tile, patch.in_core + " из " + patch.count + " в пучке") +
-    "<p>Проба — куб 20 см из исходного ансамбля. При выборе точки мы помещаем центр пробы в это место сечения. Внутри куба сохранены реальные координаты модели. Если пятно шире исходного куба, оценка использует ту же концентрацию за его пределами. Источник условий — совместные наблюдения FAAM и EarthCARE, включая метеополя X-MET.</p>" +
+    "<p>Проба — куб 20 см из исходного ансамбля. Ссылка «Движение в 3D» открывает эти же центры и новый расчёт со связанными противоположными гранями. Набор соседей на краю при этом может измениться. При выборе точки мы помещаем центр пробы в это место сечения. Внутри куба сохранены реальные координаты модели. Если пятно шире исходного куба, оценка использует ту же концентрацию за его пределами. Источник условий — совместные наблюдения FAAM и EarthCARE, включая метеополя X-MET.</p>" +
     '<h3>Пучок и приёмник</h3><div class="formula">r = R tan(θ / 2)<br>V = π tan²(θ / 2) L (R² + L² / 12)<br>⟨N⟩ = n V</div>' +
     "<p>Дальность R рассчитана для сферической Земли. L — длина выделенного отрезка вдоль луча. «Весь интервал» переводит вертикальный шаг прибора в наклонную длину. Это выборка вдоль пути импульса. Мгновенная длина импульса равна cτ.</p>" +
     "<p>Граница пучка условна. За контуром остаётся часть энергии гауссова профиля. Пунктир показывает поле приёма в конце отрезка или на центральном сечении. В «Все ТТХ» приведены источники, условия измерений и номиналы.</p>";
@@ -854,6 +927,30 @@ async function start() {
     if (e.key === "Escape") document.body.classList.remove("expanded");
   });
   $("fov").onchange = () => view.redraw();
+  $("markCenters").onchange = () => view.redraw();
+  $("naturalScale").onchange = () => {
+    $("help").textContent = $("naturalScale").checked
+      ? "Метки показывают центры"
+      : "Кристаллы увеличены для видимости";
+    view.factor = Math.min(view.factor, 5);
+    view.redraw();
+  };
+  $("focusCrystal").onclick = () => {
+    if (!view.data?.patch.count) return;
+    if (view.factor > 5) {
+      view.reset();
+      return;
+    }
+    $("naturalScale").checked = true;
+    $("help").textContent = "Физический масштаб · в центре выбранный кристалл";
+    const d = view.data.particles.d_um[view.selected] * 1e-6;
+    view.factor = Math.min(5000, 0.085 / d);
+    view.redraw();
+  };
+  $("pickNeighbor").onclick = () => {
+    const i = view.data?.neighbors?.index[view.selected];
+    if (i >= 0) select(i);
+  };
   for (let el of document.querySelectorAll("[data-mode]")) el.onclick = () => mode(el.dataset.mode);
   $("particle").onclick = () => mode("patch");
   $("specs").onclick = specs;

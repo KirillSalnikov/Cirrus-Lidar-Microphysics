@@ -8,6 +8,12 @@ from .air import LS, RHO_ICE, RV, saturation_ice
 from .bem import FOUR_PI, operator
 
 
+def default_critical(temperature):
+    # Approximate reading of the overlapping Harrington curves, Lamb et al.
+    # (2023), Fig. 3. This is an extrapolation, not a local measurement.
+    return np.interp(temperature, [220, 230, 235.15], [0.20, 0.14, 0.11])
+
+
 @dataclass(frozen=True)
 class Kinetics:
     """Nelson–Baker exponents and optional critical supersaturations as fractions."""
@@ -23,9 +29,7 @@ class Kinetics:
         values = (self.critical_basal, self.critical_prism)
         if None in values and not 220 <= temperature <= 235.15:
             raise ValueError("Outside 220–235.15 K, supply both critical supersaturations")
-        # Approximate reading of the overlapping Harrington curves, Lamb et al.
-        # (2023), Fig. 3. This is an extrapolation, not a local measurement.
-        default = np.interp(temperature, [220, 230, 235.15], [0.20, 0.14, 0.11])
+        default = default_critical(temperature)
         result = np.array([default if v is None else v for v in values])
         if not (np.isfinite(result).all() and (result > 0).all()):
             raise ValueError("Critical supersaturations must be positive and finite")

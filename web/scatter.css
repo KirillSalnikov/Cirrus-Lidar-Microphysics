@@ -16,6 +16,7 @@ nav {
   margin-left: 24px;
   gap: 12px;
 }
+nav a,
 nav button {
   height: 100%;
   padding: 0 12px;
@@ -23,10 +24,19 @@ nav button {
   background: none;
   border-bottom: 2px solid transparent;
 }
+nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  text-decoration: none;
+  font-weight: 500;
+}
 nav button[aria-pressed="true"] {
   color: var(--aqua);
   border-color: var(--aqua);
 }
+nav a:hover,
 nav button:hover,
 .rankRow:hover {
   color: var(--aqua);
@@ -471,6 +481,7 @@ nav button:hover,
     margin-left: 5px;
     gap: 4px;
   }
+  nav a,
   nav button {
     padding-inline: 8px;
   }
@@ -489,6 +500,7 @@ nav button:hover,
     justify-content: center;
     margin-left: 0;
   }
+  nav a,
   nav button {
     flex: 1;
   }
@@ -788,4 +800,46 @@ dialog:has(#depthStudy) {
   margin-left: 24px;
   color: var(--mute);
   font-size: 12px;
+}
+
+@media (max-width: 440px) {
+  nav a,
+  nav button {
+    padding-inline: 3px;
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+
+@media (min-width: 836px) and (max-width: 1075px) {
+  nav {
+    gap: 3px;
+    margin-left: 4px;
+  }
+  nav button,
+  nav a {
+    font-size: 13px;
+    padding-inline: 5px;
+  }
+  nav button i {
+    display: none;
+  }
+  .actions {
+    gap: 6px;
+  }
+}
+@media (max-width: 480px) {
+  nav button i {
+    display: none;
+  }
+  nav button,
+  nav a {
+    font-size: 11.5px;
+    padding-inline: 2px;
+    white-space: nowrap;
+    gap: 0;
+  }
+  nav {
+    gap: 1px;
+  }
 }

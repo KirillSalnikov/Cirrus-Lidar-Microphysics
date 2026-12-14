@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Соседние кристаллы · Cirrus Lab</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/evolution.css" />
+    <link rel="stylesheet" href="/parcel.css" />
+    <script type="module" src="/parcel.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a class="brand" href="/"
+          ><img src="/logo.svg" alt="" width="34" height="34" /><b>Cirrus <span>Lab</span></b></a
+        >
+        <nav aria-label="Режим работы">
+          <a href="/" id="home">Облако</a>
+          <a href="/evolution" id="column">Эволюция</a>
+          <a href="/parcel" aria-current="page">Облако 3D</a>
+          <a href="/#beam">Рассеяние</a>
+        </nav>
+        <div class="actions">
+          <a href="/api/parcel/method" target="_blank" rel="noopener">Методика</a>
+          <a id="download" class="outline" aria-disabled="true" download>Экспорт ZIP ↓</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <aside class="card">
+        <div class="head">
+          <h2>Параметры</h2>
+          <button class="link compact" id="showForm" aria-expanded="false" aria-controls="form">
+            Изменить
+          </button>
+          <button type="button" class="link" id="reset">Сбросить</button>
+        </div>
+        <form id="form">
+          <fieldset id="inputs" disabled>
+            <div class="controls" id="primary"></div>
+            <p class="hint" id="densityHint"></p>
+            <details open>
+              <summary>Пространство и поток</summary>
+              <div id="flow" class="controls"></div>
+              <p class="hint">
+                Группировка и ε задают сценарий. Группировка меняет начальные положения при том же числе
+                кристаллов. Для однородной пробы задайте 0. При ε = 0 остаётся оседание.
+              </p>
+            </details>
+            <details>
+              <summary>Воздух и рост</summary>
+              <div id="air" class="controls"></div>
+              <p class="hint" id="growthHint">
+                В локальном режиме соседние кристаллы обмениваются паром и теплом через сетку и влияют друг на
+                друга на расстоянии меньше шага сетки.
+              </p>
+            </details>
+            <details>
+              <summary>Высота и спектр размеров</summary>
+              <div id="profile" class="controls"></div>
+              <p class="hint" id="profileHint"></p>
+            </details>
+            <details id="probePanel">
+              <summary>Пробный пучок · 355 нм</summary>
+              <div id="probe" class="controls"></div>
+              <p class="hint">
+                Ось задаётся относительно центра куба. Радиус измеряется на уровне 1/e². Параметры ATLID
+                остаются неизменными.
+              </p>
+            </details>
+            <details>
+              <summary>Шаг и сохранение</summary>
+              <div id="numerics" class="controls"></div>
+              <p class="hint">
+                Интегратор уменьшает шаг для быстрого движения и диффузии. Число кадров задаёт частоту вывода.
+              </p>
+            </details>
+          </fieldset>
+          <div class="submit">
+            <button id="run" type="submit" disabled>Рассчитать пробу</button>
+          </div>
+        </form>
+        <div id="job">
+          <button id="cancel" type="button" hidden>Остановить</button>
+          <progress id="progress" value="0" max="1" hidden></progress>
+          <p id="status" role="status">Загрузка параметров…</p>
+        </div>
+      </aside>
+      <section class="results" aria-labelledby="title">
+        <div class="intro">
+          <div>
+            <small>ПЕРИСТОЕ ОБЛАКО &nbsp; / &nbsp; ОТДЕЛЬНЫЕ КРИСТАЛЛЫ</small>
+            <h1 id="title">Расстояния и рост кристаллов</h1>
+          </div>
+          <span id="badge" class="badge">Загрузка…</span>
+        </div>
+        <p class="notice" id="importNote" hidden></p>
+        <div id="loading" class="card">
+          <span></span><b>Готовим трёхмерную пробу</b>
+          <p class="muted">Кристаллы, траектории, перенос пара и тепла</p>
+        </div>
+        <div id="report" hidden>
+          <div id="metrics" class="card"></div>
+          <section class="card scene">
+            <div class="head toolbar">
+              <h2>Проба воздуха</h2>
+              <div class="switch" aria-label="Масштаб">
+                <button id="overview" aria-pressed="true">Весь куб</button>
+                <button id="pair" aria-pressed="false">Пара</button>
+                <button id="crystal" aria-pressed="false">Кристалл</button>
+              </div>
+              <div class="tools">
+                <label><input id="markers" type="checkbox" checked /> Центры</label>
+                <label><input id="trails" type="checkbox" checked /> Следы</label>
+                <label><input id="beam" type="checkbox" checked /> Пучок</label>
+              </div>
+            </div>
+            <div class="sceneGrid">
+              <div class="stage">
+                <canvas
+                  id="cube"
+                  tabindex="0"
+                  aria-label="Куб с кристаллами. Поворот мышью или стрелками, выбор нажатием"
+                ></canvas>
+                <div class="zoom">
+                  <button id="plus" aria-label="Приблизить">+</button>
+                  <button id="minus" aria-label="Отдалить">−</button>
+                  <button id="resetView" aria-label="Вернуть исходный ракурс" title="Вернуть исходный ракурс">
+                    ↺
+                  </button>
+                </div>
+                <span id="scaleNote"></span>
+              </div>
+              <div id="inspector">
+                <label for="selected">Выбранный кристалл</label>
+                <select id="selected"></select>
+                <div id="separation"></div>
+                <button type="button" id="neighbor" class="link">Перейти к соседу →</button>
+                <dl id="details"></dl>
+                <button type="button" id="track" class="link">Траектория CSV ↓</button>
+              </div>
+            </div>
+            <div class="timeline">
+              <button id="play" aria-label="Воспроизвести" title="Воспроизвести">▶</button>
+              <output for="time" id="seconds"></output>
+              <input id="time" type="range" min="0" max="20" value="0" step="1" aria-label="Момент времени" />
+              <span class="muted" id="duration"></span>
+              <select id="speed" aria-label="Темп воспроизведения">
+                <option value="3">3 кадр/с</option>
+                <option value="8" selected>8 кадр/с</option>
+                <option value="16">16 кадр/с</option>
+                <option value="30">30 кадр/с</option>
+              </select>
+            </div>
+            <div class="line key">
+              <span><i></i>Центр</span><span><i></i>Выбранный</span><span><i></i>Сосед</span
+              ><span><i></i>Пучок 1/e²</span>
+              <span id="interaction">Тяните для поворота · нажмите на частицу для выбора</span>
+            </div>
+            <p class="hint" id="boundary"></p>
+          </section>
+          <section class="card control">
+            <div class="head">
+              <h2>Контрольный расчёт</h2>
+              <select id="comparison" aria-label="Условие контроля">
+                <option value="cluster">Без начальной группировки</option>
+                <option value="epsilon">Без турбулентности</option>
+                <option value="mixed">Общий запас пара</option>
+                <option value="grid">Только сеточный обмен</option>
+                <option value="correct_self">Без поправки на свой след</option>
+                <option value="off">Без роста</option>
+              </select>
+              <button id="compare" class="outline">Сравнить</button>
+            </div>
+            <p class="hint" id="compareNote"></p>
+            <div id="differences" hidden>
+              <div id="comparisonRows"></div>
+              <div class="line">
+                <a id="otherZip" download class="link">Контроль ZIP ↓</a
+                ><button type="button" class="link" id="clear">Убрать сравнение</button>
+              </div>
+            </div>
+          </section>
+          <div class="twocol">
+            <section class="card">
+              <div class="head">
+                <h2>Во времени</h2>
+                <select id="metric" aria-label="Величина в зависимости от времени"></select>
+              </div>
+              <div class="chart">
+                <canvas
+                  id="history"
+                  tabindex="0"
+                  aria-label="График по времени. Нажмите или используйте стрелки"
+                ></canvas>
+              </div>
+              <p class="hint" id="timeNote"></p>
+            </section>
+            <section class="card">
+              <div class="head">
+                <h2>Ближайший сосед</h2>
+                <span class="muted" id="distN"></span>
+              </div>
+              <div class="chart">
+                <canvas id="histogram" aria-label="Распределение расстояний и пуассоновская модель"></canvas>
+              </div>
+              <p class="hint" id="histNote"></p>
+            </section>
+          </div>
+          <div class="twocol maps">
+            <section class="card">
+              <div class="head">
+                <h2>Срез воздуха</h2>
+                <select id="field" aria-label="Поле в сечении">
+                  <option value="rhi">Влажность RHᵢ</option>
+                  <option value="temperature">Температура</option>
+                  <option value="counts">Частиц в ячейке</option>
+                  <option value="wind">Вертикальный поток</option>
+                </select>
+              </div>
+              <canvas id="plane" aria-label="Горизонтальный срез на выбранной высоте"></canvas>
+              <div class="ramp" id="planeRamp"></div>
+              <div class="depth">
+                <label for="level">Z</label
+                ><input id="level" type="range" min="0" max="15" value="8" /><output
+                  id="height"
+                  for="level"
+                ></output>
+              </div>
+              <button id="follow" class="link" aria-pressed="false">Следить за кристаллом</button>
+              <p class="hint" id="planeValue"></p>
+            </section>
+            <section class="card">
+              <div class="head">
+                <h2>Сканирование пучком</h2>
+                <span class="muted" id="waist"></span>
+              </div>
+              <canvas
+                id="scan"
+                tabindex="0"
+                aria-label="Карта обратного рассеяния. Выберите ось пучка нажатием"
+              ></canvas>
+              <div class="ramp" id="scanRamp"></div>
+              <p id="scanValue" class="hint"></p>
+              <button id="move" class="link" disabled>Пересчитать в выбранной точке</button>
+              <p class="hint">
+                Показано обратное рассеяние без ослабления для разных положений оси, в Мм⁻¹ ср⁻¹. Крест
+                обозначает ось расчёта.
+              </p>
+            </section>
+          </div>
+          <div class="twocol summaries">
+            <section class="card">
+              <h2>Лидарный сигнал · 355 нм</h2>
+              <dl id="optical"></dl>
+              <p class="hint" id="laserNote"></p>
+            </section>
+            <section class="card">
+              <h2>Вода, тепло и движение</h2>
+              <dl id="budget"></dl>
+              <p class="hint" id="budgetNote"></p>
+            </section>
+          </div>
+          <section class="card" id="audit" hidden>
+            <h2 id="auditTitle">Проверка модели</h2>
+            <p class="hint" id="auditText"></p>
+            <p class="hint" id="auditCI"></p>
+            <div class="line">
+              <a class="link" href="/api/parcel/comparison.pdf" target="_blank" rel="noopener"
+                >Графики PDF ↗</a
+              >
+              <a class="link" href="/api/parcel/controls.zip" download>Результаты и методика ZIP ↓</a>
+            </div>
+          </section>
+          <div class="footer">
+            Расчёт в системе отсчёта среднего ветра ·
+            <a href="/api/parcel/method" target="_blank" rel="noopener">Уравнения и границы применимости ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

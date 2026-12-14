@@ -48,11 +48,12 @@ def _images(triangles):
     return (triangles[None, :, :, :] @ np.asarray(matrices)[:, None, :, :]).reshape(-1, 3, 3)
 
 
-def _kernels(points, triangles):
+def _kernels(points, triangles, *, oriented=False):
     """Exact flat triangle integrals of 1/R and of its outward source derivative.
 
-    A convex surface viewed from another point of that surface always has
-    nonpositive signed solid angle. The self-panel principal value is zero.
+    For symmetry images of the convex prism, normals are corrected from
+    the centre. On an oriented, possibly concave mesh, use the actual
+    triangle winding. The self-panel principal value is zero.
     """
     sides = np.roll(triangles, -1, axis=1) - triangles
     length = np.linalg.norm(sides, axis=-1)
@@ -64,7 +65,8 @@ def _kernels(points, triangles):
     radii = np.linalg.norm(delta, axis=-1)
     signed = np.einsum("ijk,jk->ij", delta[:, :, 0], normal)
     # Choose the outward source normal even for reflected images.
-    signed *= np.sign(np.einsum("ij,ij->i", triangles[:, 0], normal))
+    if not oriented:
+        signed *= np.sign(np.einsum("ij,ij->i", triangles[:, 0], normal))
     h = np.abs(signed)
     h[h < 1.0e-13] = 0.0
     # Solid angle, including adjacent triangles nearly tangent to the target.
@@ -94,6 +96,36 @@ class Operator:
     @property
     def weights(self):
         return self.area / (FOUR_PI * self.capacitance)
+
+
+def mesh_operator(triangles):
+    """Exterior Neumann-to-Dirichlet map of an outward-wound closed mesh.
+
+    All coordinates must be scaled to a characteristic size near one.
+    No symmetry images or convexity assumptions are used. A row sum of
+    -1/2 for the double layer checks the local solid angle of every panel.
+    """
+    triangles = np.asarray(triangles, dtype=float)
+    a, b, c = triangles.transpose(1, 0, 2)
+    area = 0.5 * np.linalg.norm(np.cross(b - a, c - a), axis=1)
+    if not len(area) or not np.isfinite(area).all() or np.any(area <= 0):
+        raise ValueError("Нужны невырожденные треугольники поверхности")
+    centers = triangles.mean(axis=1)
+    n = len(area)
+    v, k = (np.empty((n, n)) for _ in range(2))
+    for j in range(0, n, 64):
+        sl = slice(j, j + 64)
+        v[sl], k[sl] = _kernels(centers[sl], triangles, oriented=True)
+    if not np.allclose(k.sum(axis=1), -0.5, atol=2e-8, rtol=0.0):
+        raise ArithmeticError("Нарушена замкнутость или ориентация сетки при расчёте диффузии")
+    resistance = np.linalg.solve(0.5 * np.eye(n) - k, v)
+    flux = np.linalg.solve(resistance, np.ones(n))
+    cap = float(area @ flux / FOUR_PI)
+    if not np.isfinite(cap) or cap <= 0:
+        raise ArithmeticError("Нефизическая диффузионная ёмкость сетки")
+    for x in (resistance, area, centers):
+        x.setflags(write=False)
+    return Operator(resistance, area, centers, cap)
 
 
 @lru_cache(maxsize=96)

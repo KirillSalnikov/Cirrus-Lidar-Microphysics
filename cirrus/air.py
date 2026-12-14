@@ -12,6 +12,25 @@ def saturation_ice(t):
     return np.exp(9.550426 - 5723.265 / t + 3.53068 * np.log(t) - 0.00728332 * t)
 
 
+def viscosity(t):
+    return 1.716e-5 * (t / 273.15) ** 1.5 * (273.15 + 111) / (t + 111)
+
+
+def diffusivity(t, p):
+    return 2.11e-5 * (t / 273.15) ** 1.94 * (101325 / p)
+
+
+def conductivity(t):
+    return 0.0241 * (t / 273.15) ** 1.5 * (273.15 + 194) / (t + 194)
+
+
+def growth_coefficient(t, p):
+    """Diffusion and latent heat resistances, kg / (m s) per unit supersaturation."""
+    thermal = LS / (conductivity(t) * t) * (LS / (RV * t) - 1)
+    vapor = RV * t / (diffusivity(t, p) * saturation_ice(t))
+    return 4 * np.pi / (thermal + vapor)
+
+
 @dataclass(frozen=True)
 class Air:
     t: float
@@ -36,20 +55,17 @@ class Air:
 
     @property
     def viscosity(self):
-        return 1.716e-5 * (self.t / 273.15) ** 1.5 * (273.15 + 111) / (self.t + 111)
+        return viscosity(self.t)
 
     @property
     def diffusivity(self):
-        return 2.11e-5 * (self.t / 273.15) ** 1.94 * (101325 / self.p)
+        return diffusivity(self.t, self.p)
 
     @property
     def conductivity(self):
-        return 0.0241 * (self.t / 273.15) ** 1.5 * (273.15 + 194) / (self.t + 194)
+        return conductivity(self.t)
 
     @property
     def growth_coefficient(self):
         """Diffusion and latent heat resistances, kg / (m s) per unit supersaturation."""
-        t = self.t
-        thermal = LS / (self.conductivity * t) * (LS / (RV * t) - 1)
-        vapor = RV * t / (self.diffusivity * saturation_ice(t))
-        return 4 * np.pi / (thermal + vapor)
+        return growth_coefficient(self.t, self.p)

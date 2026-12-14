@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Эволюция облака · Cirrus Lab</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/evolution.css" />
+    <script type="module" src="/evolution.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a href="/" class="brand"
+          ><img src="/logo.svg" alt="" width="34" height="34" /><b>Cirrus <span>Lab</span></b></a
+        >
+        <nav aria-label="Режим работы">
+          <a href="/">Облако</a>
+          <a href="/evolution" aria-current="page">Эволюция</a>
+          <a href="/parcel">Облако 3D</a>
+          <a href="/#beam">Рассеяние</a>
+        </nav>
+        <div class="actions">
+          <button id="method" type="button">Методика</button>
+          <a id="download" class="outline" aria-disabled="true" download>Экспорт ZIP ↓</a>
+        </div>
+      </div>
+    </header>
+    <main>
+      <aside class="card">
+        <form id="form">
+          <div class="head">
+            <h2>Параметры</h2>
+            <button type="button" class="link" id="reset">Сбросить</button>
+          </div>
+          <fieldset id="inputs" disabled>
+            <div class="controls" id="primary"></div>
+            <p id="engineNote" class="hint"></p>
+            <button type="button" id="example" class="outline" hidden>Открыть готовый опыт MBS-fast</button>
+            <button type="button" id="meshExample" class="outline" hidden>
+              Рост и угловая сетка · 120 с
+            </button>
+            <button type="button" id="angularExample" class="outline" hidden>
+              Угловая сетка MBS-fast · 0 с
+            </button>
+            <details open>
+              <summary>Воздух и рост</summary>
+              <div id="air" class="controls"></div>
+              <p id="numberHint" class="hint"></p>
+            </details>
+            <details>
+              <summary>Перенос и столкновения</summary>
+              <div id="transport" class="controls"></div>
+            </details>
+            <details>
+              <summary>Формы и ориентации</summary>
+              <div id="shapes" class="controls"></div>
+              <p class="hint">
+                Угловая сетка доступна в MBS-fast для случайных ориентаций. Для её расчёта потребуется
+                дополнительное время.
+              </p>
+            </details>
+            <details>
+              <summary>Пучок и атмосфера</summary>
+              <div id="beam" class="controls"></div>
+            </details>
+            <details>
+              <summary>Приёмник и шум</summary>
+              <div id="detector" class="controls"></div>
+            </details>
+          </fieldset>
+          <div class="submit">
+            <button id="run" type="submit" disabled>Рассчитать</button>
+            <button id="cancel" type="button" hidden>Остановить</button>
+            <progress id="progress" value="0" max="1" hidden></progress>
+            <p id="status" role="status">Загрузка профилей…</p>
+          </div>
+        </form>
+      </aside>
+      <section class="results" aria-labelledby="title">
+        <div class="intro">
+          <div>
+            <small>EARTHCARE &nbsp; / &nbsp; ATLID &nbsp; · &nbsp; 355 НМ</small>
+            <h1 id="title">Эволюция перистого облака</h1>
+          </div>
+          <span class="badge" id="badge">Загрузка…</span>
+        </div>
+        <p id="fromProbe" class="hint" hidden></p>
+        <div id="report" hidden>
+          <div class="time card">
+            <label for="time">Время <b id="seconds"></b></label>
+            <div class="scrub">
+              <input id="time" type="range" min="0" max="2" value="2" step="1" />
+              <div class="ticks" id="ticks"></div>
+            </div>
+            <label for="height">Высота</label
+            ><select id="height"></select>
+            <select id="axis" aria-label="Графики">
+              <option value="height">По высоте</option>
+              <option value="time">По времени</option>
+            </select>
+          </div>
+          <div class="stats card" id="stats"></div>
+          <div class="columns">
+            <section class="card plot">
+              <div class="head">
+                <h2 id="cloudTitle">Профиль облака</h2>
+                <select id="property" aria-label="Величина в облаке">
+                  <option value="rhi_pct">Влажность</option>
+                  <option value="iwc_mg_m3">Ледность</option>
+                  <option value="phase_mg_m3">Рост и сублимация</option>
+                  <option value="advected_ice_mg_m3">Перенос льда</option>
+                  <option value="phase_heating_k">Нагрев от роста</option>
+                  <option value="n_m3">Концентрация</option>
+                  <option value="poisson_neighbor_mm">До соседа · оценка</option>
+                  <option value="t_k">Температура</option>
+                  <option value="d_mean_um">Средний размер</option>
+                  <option value="alpha_km_inv">Экстинкция</option>
+                  <option value="beta_km_inv_sr_inv">Обратное рассеяние</option>
+                  <option value="s_sr">Лидарное отношение</option>
+                  <option value="delta">Деполяризация</option>
+                </select>
+              </div>
+              <div id="cloudPlot"></div>
+              <p class="hint" id="cloudNote"></p>
+              <a class="link" id="openParcel" href="/parcel"
+                >Открыть 3D-пробу на этой высоте с начала опыта ↗</a
+              >
+            </section>
+            <section class="card plot">
+              <div class="head">
+                <h2>Сигнал ATLID</h2>
+                <select id="channel" aria-label="Величина на приёмнике">
+                  <option value="photons">Фотоны</option>
+                  <option value="mean_e">Фотоэлектроны</option>
+                  <option value="draw_e">С шумом</option>
+                  <option value="snr">Сигнал / шум</option>
+                  <option value="corrected_photons">После коррекции</option>
+                  <option value="corrected_sd_photons">Шум после коррекции</option>
+                  <option value="mie">Ми и наблюдения</option>
+                  <option value="ray">Рэлея и наблюдения</option>
+                </select>
+              </div>
+              <div id="signalPlot"></div>
+              <p class="hint" id="rxNote"></p>
+            </section>
+          </div>
+          <div class="columns">
+            <section class="card">
+              <h2>Баланс воды</h2>
+              <div id="budget"></div>
+              <p class="hint" id="conservation"></p>
+            </section>
+            <section class="card">
+              <h2>Вклад форм в β</h2>
+              <div id="habits"></div>
+              <p class="hint" id="sampling"></p>
+            </section>
+          </div>
+          <section class="card" id="localBudget">
+            <div class="head">
+              <h2>Почему изменилась ледность</h2>
+              <span id="budgetHeight" class="muted"></span>
+            </div>
+            <div id="iceTerms"></div>
+            <p class="hint" id="budgetNote"></p>
+            <div id="opticalBudget">
+              <h3>Как изменились оптические коэффициенты</h3>
+              <div class="scroll"><table id="opticalTerms"></table></div>
+              <p class="hint">
+                Сравнение с началом опыта в том же слое. Изменения концентрации и сечения каждой группы
+                учитываются по отдельности. Если группа появилась или исчезла, всё изменение отнесено к
+                концентрации. Сечение зависит от размера и формы частиц.
+              </p>
+            </div>
+          </section>
+          <details class="card" id="surfacePanel">
+            <summary>Рост на поверхности отдельного кристалла</summary>
+            <p id="surfaceNote" class="hint" role="status"></p>
+            <div id="surfaceBody" hidden>
+              <div class="surfaceControls">
+                <label
+                  >Форма
+                  <select id="surfaceFamily"></select
+                ></label>
+                <label
+                  ><span id="surfaceRank"></span
+                  ><input
+                    id="surfaceParticle"
+                    type="range"
+                    min="0"
+                    max="0"
+                    value="0"
+                    step="1"
+                    aria-label="Частица в порядке возрастания размера"
+                /></label>
+                <label
+                  >Цвет граней<select id="surfaceQuantity">
+                    <option value="normal_nm_s">Скорость, нм/с</option>
+                    <option value="sigma_pct">Пересыщение, %</option>
+                  </select></label
+                >
+              </div>
+              <div class="surfaceView">
+                <div>
+                  <canvas
+                    id="surfaceCanvas"
+                    tabindex="0"
+                    role="img"
+                    aria-label="Поверхность кристалла. Поворот перетаскиванием или стрелками. Home возвращает исходный вид."
+                  ></canvas>
+                  <div class="surfaceLegend">
+                    <span id="surfaceMin"></span><i></i><span id="surfaceMax"></span>
+                  </div>
+                  <p id="surfaceHover" class="hint"></p>
+                </div>
+                <div>
+                  <div id="surfaceMetrics"></div>
+                  <div class="surfaceActions">
+                    <button class="link" id="surfaceReset" type="button">Сбросить ракурс</button>
+                    <button class="outline" type="button" id="surfaceExport">Грани CSV ↓</button>
+                  </div>
+                </div>
+              </div>
+              <p class="hint" id="surfaceInfo"></p>
+            </div>
+          </details>
+          <section class="card">
+            <div class="head">
+              <h2>Сравнение с EarthCARE</h2>
+              <span id="flight" class="muted"></span>
+            </div>
+            <div class="scroll"><table id="compare"></table></div>
+            <p id="check" class="hint"></p>
+            <details id="numberStudy" hidden>
+              <summary>Как концентрация и размер влияют на расстояние и сигнал Ми</summary>
+              <p id="numberSeries" class="hint"></p>
+              <div class="scroll"><table id="numberSignals"></table></div>
+              <p class="hint">
+                Первые пять строк используют калибровку по ледности ACM-CAP. Последние три сохраняют исходные
+                размеры без калибровки. Изменения Ми усреднены по парам относительно строки с исходной
+                концентрацией и основным профилем в каждой группе. Параметры открытой колонки на эту серию не
+                влияют.
+              </p>
+              <a class="link" href="/api/parcel/comparison.pdf" target="_blank" rel="noopener"
+                >Графики PDF ↗</a
+              >
+              <a class="link" href="/api/parcel/controls.zip" download>Вся серия ZIP ↓</a>
+            </details>
+            <details id="profileCheck">
+              <summary>Проверка переноса света при заданных α и β</summary>
+              <p class="hint" id="profileNote"></p>
+              <div class="scroll"><table id="profileSignals"></table></div>
+              <p class="hint">
+                В контрольном опыте α и β во всех слоях взяты из ACM-CAP. Модель переносит свет через пять
+                слоёв с учётом атмосферы сверху. Разность измерений и расчёта сохраняет влияние допущений
+                переноса и ошибок восстановления. Все сигналы в Мм⁻¹ ср⁻¹.
+              </p>
+              <div id="molecularCheck">
+                <h3>Проверка молекулярного сигнала выше облака</h3>
+                <div class="scroll"><table id="molecularSignals"></table></div>
+                <p id="molecularNote" class="hint"></p>
+              </div>
+            </details>
+            <details id="paired">
+              <summary>Насколько однородна влажность на высоте самолёта</summary>
+              <div class="scroll"><table id="humiditySpread"></table></div>
+              <p class="hint" id="pairedNote"></p>
+            </details>
+            <details id="massCheck">
+              <summary>Как выбор ледности влияет на размеры частиц и сигнал</summary>
+              <div class="scroll"><table id="aircraftMass"></table></div>
+              <p class="hint" id="massNote"></p>
+              <div id="massStudy">
+                <h3>Чувствительность к калибровке размера</h3>
+                <div class="scroll"><table id="massSignals"></table></div>
+                <p class="hint" id="massResult"></p>
+              </div>
+            </details>
+          </section>
+          <section class="card">
+            <div class="head">
+              <h2>Каналы приёмника</h2>
+              <span class="muted" id="gate"></span>
+            </div>
+            <div class="scroll"><table id="counts"></table></div>
+            <p class="hint" id="rxCheck"></p>
+          </section>
+          <details id="validation" class="card" hidden>
+            <summary>Влияние формы, шероховатости и ориентации</summary>
+            <div class="scroll"><table id="benchmark"></table></div>
+            <p id="benchNote" class="hint"></p>
+            <h3>Ослабленные сигналы на высоте самолёта</h3>
+            <div class="scroll"><table id="benchSignals"></table></div>
+            <p class="hint">
+              Средние сигналы и их стандартные ошибки приведены в Мм⁻¹ ср⁻¹. Отдельно показаны средние
+              наблюдения ATLID. В этом сравнении использованы 1024 пути и сечение при 180°.
+            </p>
+            <div id="pointingCheck" hidden>
+              <h3>Ориентация пластинок и отклонение от надира</h3>
+              <div class="scroll"><table id="pointing"></table></div>
+              <p class="hint" id="pointingNote"></p>
+            </div>
+          </details>
+          <details id="resolution" class="card" hidden>
+            <summary>Проверка трассировки, угловой сетки и переноса света</summary>
+            <div id="depthCheck">
+              <h3>Глубина трассировки MBS-fast</h3>
+              <div class="scroll"><table id="depths"></table></div>
+            </div>
+            <div id="angleCheck">
+              <h3>Сечение вблизи 180° при многократном рассеянии</h3>
+              <div class="scroll"><table id="angles"></table></div>
+            </div>
+            <p class="hint">
+              Здесь зафиксированы начальные сетки и ориентации одной выборки из 1024 частиц с рельефом 1°. В
+              первой таблице использованы 1024 пути и сечение при 180°. Во второй глубина трассировки равна
+              10, высоты рассеяния учтены по средним моментам. Сигналы Ми и Рэлея на высоте самолёта приведены
+              в Мм⁻¹ ср⁻¹.
+            </p>
+            <div id="pathCheck">
+              <h3>Места рассеяния вдоль пути</h3>
+              <p class="hint" id="pathNote"></p>
+              <div class="scroll"><table id="pathResults"></table></div>
+            </div>
+            <div id="seriesCheck">
+              <h3>Сравнение угловых сечений по независимым выборкам</h3>
+              <p class="hint" id="seriesNote"></p>
+              <div class="scroll"><table id="angularSeries"></table></div>
+            </div>
+            <div id="transferCheck" hidden>
+              <h3>Сравнение с программой Multiscatter</h3>
+              <p class="hint" id="transferNote"></p>
+              <div class="scroll"><table id="transferMethods"></table></div>
+              <p class="hint">
+                Сопоставляются пять слоёв чистого льда с заданными α и β и ледяной профиль над ними. Молекулы,
+                аэрозоль, капли и уширение импульса отключены. Приведены центральные 100 м. Интеграл Фурье —
+                Бесселя суммирует все порядки в малоугловой модели. В Multiscatter метод PVC описывает малые
+                углы, а TDTS добавляет широкоугольное рассеяние. Это проверка переноса при одинаковых входных
+                данных.
+              </p>
+            </div>
+          </details>
+          <details id="checks" class="card" hidden>
+            <summary>Проверка влажности и граничных условий</summary>
+            <h3>Закрытый слой на высоте самолёта · все пригодные профили</h3>
+            <div class="scroll"><table id="humidityChecks"></table></div>
+            <div id="parcelStudy">
+              <h3>Рост в отдельных объёмах воздуха</h3>
+              <p class="hint" id="parcelNote"></p>
+              <div class="scroll"><table id="parcelChecks"></table></div>
+            </div>
+            <h3>Перенос через границы области высотой 500 м</h3>
+            <div class="scroll"><table id="boundaryChecks"></table></div>
+            <p class="hint" id="checkNote"></p>
+          </details>
+          <div class="actions" id="controlExport" hidden>
+            <a class="outline" href="/api/evolution/verification.zip" download
+              >Все проверки · CSV и JSON в ZIP ↓</a
+            >
+            <a class="outline" id="comparisonPdf" href="/api/evolution/comparison.pdf" download hidden
+              >Графики двух пролётов · PDF ↓</a
+            >
+          </div>
+          <p class="footer">
+            Профили FAAM и EarthCARE ·
+            <a href="https://doi.org/10.5281/zenodo.22043988" target="_blank" rel="noopener"
+              >Hogan и др., CC BY 4.0 ↗</a
+            >
+            · <a href="/scice">Подбор смеси ScIce ↗</a>
+          </p>
+        </div>
+      </section>
+    </main>
+    <dialog id="guide">
+      <div class="head">
+        <h2>Как читать результат</h2>
+        <button type="button" id="close" aria-label="Закрыть">×</button>
+      </div>
+      <h3>Один ансамбль во времени</h3>
+      <p>
+        В каждом слое переносятся число частиц, масса льда и пропорции кристаллов. Лёд оседает, пар
+        переносится вместе с воздухом. Рост нагревает воздух и расходует пар, сублимация охлаждает его. По
+        умолчанию через открытые границы входят частицы из исходного внешнего профиля. Режим «Только вынос»
+        отключает приток льда. Закрытые границы обнуляют поток через края и вертикальную скорость воздуха.
+      </p>
+      <h3>Влажность относительно льда</h3>
+      <p>
+        X-MET задаёт совместные профили температуры, давления и удельной влажности. В двух альтернативных
+        сценариях для каждой записи сохраняется удельная влажность или парциальное давление пара при переходе
+        к условиям FAAM. Исходный сценарий переносит относительную влажность. Поправка температуры применяется
+        после задания влажности при неизменном количестве пара.
+      </p>
+      <h3>Число кристаллов и расстояния</h3>
+      <p>
+        Пустое поле концентрации означает сумму по размерным интервалам OAP с нижней границей от 15 мкм. Число
+        групп задаёт точность представления спектра. Одна группа представляет много частиц. По умолчанию
+        вертикальные изменения размера и концентрации согласованы с относительными профилями ледности и
+        экстинкции ACM-CAP при сохранении формы спектра. Вариант «Только ледность» сохраняет размеры,
+        «Одинаковое число» сохраняет концентрацию в облачных слоях.
+      </p>
+      <p>
+        Для однородного случайного расположения ожидаемое расстояние до ближайшего центра составляет 0,554
+        N⁻¹ᐟ³ м при N в м⁻³. В «Облаке 3D» расстояния вычисляются по координатам. Кнопка у графика переносит
+        начальные условия выбранного слоя в отдельную трёхмерную пробу.
+      </p>
+      <h3>Грани и оптика</h3>
+      <p>
+        Без калибровки на высоте полёта диаметр равен 1,25 размера проекции на оптическом зонде. Опция
+        «Согласовать размеры с IWC» умножает диаметры на общий коэффициент. Можно использовать ледность из
+        восстановления ACM-CAP или самолётную оценку OAP. Ослабление над колонкой берётся из профиля
+        наблюдений.
+      </p>
+      <p>
+        В быстром режиме роста скорости граней рассчитаны по двум группам поверхностей призмы. Для сложных
+        форм используется приближение по осям. В режиме «Диффузия на сетке кристалла» вычисляется поток пара
+        на каждом треугольнике. По суммарному потоку меняется масса, по средним скоростям — пропорции частицы.
+        На затенённых участках численная схема ограничивает локальные потоки противоположного знака. ScIce
+        применяет изотропные оптические таблицы с пересчётом по площади. Для произвольных форм и агрегатов это
+        приближение. MBS-fast трассирует обновлённые сетки частиц и вычисляет площади их проекций вдоль луча.
+        Новый рельеф и сборка сохраняют массу кристалла.
+      </p>
+      <p>
+        В опыте с несколькими снимками таблица под балансом воды разделяет изменение α и β на два вклада. Для
+        каждой группы изменение концентрации умножается на среднее из начального и текущего сечений. Изменение
+        сечения умножается на среднюю концентрацию в те же два момента.
+      </p>
+      <h3>Что сравнивается</h3>
+      <p>
+        Лидарное отношение S = α / β относится к объёму облака до ослабления. ACM-CAP восстанавливает α и β с
+        использованием априорных данных. Наблюдаемые сигналы Ми и Рэлея уже ослаблены. Они сравниваются с
+        расчётом до спектрального смешения и электронного шума. Профиль наблюдений относится к исходному
+        пролёту и остаётся фиксированным при перемотке времени.
+      </p>
+      <h3>Модель прибора</h3>
+      <p>
+        Расчёт охватывает всё поле зрения при поперечно однородном слое. Учитываются молекулярное рассеяние,
+        ослабление выше облака, малоугловое многократное рассеяние с одним разворотом, форма импульса, окно
+        дальности и разделение трёх каналов. Параметры приёмника основаны на
+        <a href="https://amt.copernicus.org/articles/16/5327/2023/">ECSIM</a>. Фон, темновой ток и шум чтения
+        задаются для проверки чувствительности. Дробовой шум включён всегда.
+      </p>
+      <p>
+        По умолчанию для молекулярного возврата учитывается центральная линия Кабанна при полном рэлеевском
+        ослаблении. Выключите эту опцию для сравнения с приближением 8π/3 ср. Параметр δ молекул отдельно
+        задаёт отношение поперечной и параллельной составляющих молекулярного возврата.
+      </p>
+      <p>
+        Размер частиц над верхней границей оценивается по концентрации на высоте самолёта и изменению
+        отношения ледности к экстинкции с высотой. Это приближение для спектра, который сохраняет свою форму.
+        Поле «Радиус сверху» позволяет заменить профиль постоянным радиусом.
+      </p>
+      <p>
+        Опция «Угловая сетка» учитывает изменение обратного рассеяния от 178,8 до 180° в многократно
+        рассеянном свете. При пересчёте сигнала можно изменить шаг интегрирования или оставить сечение
+        постоянным. Однократный возврат всегда рассчитан при 180°. За пределами сетки используется крайнее
+        значение.
+      </p>
+      <p>
+        В поле «Высоты рассеяния» можно сравнить среднее уширение пучка и явный выбор мест рассеяния вдоль
+        луча. По умолчанию для каждого порядка используются 1024 пути из последовательности Соболя. Можно
+        также выбрать 256 или 4096 путей. Параметр не меняет облако, оптические матрицы и вклад однократного
+        рассеяния.
+      </p>
+      <p>
+        Архив содержит методику, настройки опыта, профили, бюджет воды и исходные массивы для каждого снимка.
+      </p>
+    </dialog>
+  </body>
+</html>

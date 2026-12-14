@@ -16,6 +16,8 @@
         <img src="/logo.svg" width="36" height="36" alt="" /><strong>Cirrus <b>Lab</b></strong>
         <nav aria-label="Режим работы">
           <button id="toCloud" aria-pressed="true"><i data-icon="cloud"></i>Облако</button>
+          <a id="toEvolution" href="/evolution">Эволюция</a>
+          <a id="open3D" href="/parcel">Облако 3D</a>
           <button id="toScatter" aria-pressed="false"><i data-icon="wave"></i>Рассеяние</button>
         </nav>
         <div class="actions">
@@ -222,11 +224,22 @@
               </button>
             </div>
             <div id="status" role="status">Загрузка участка…</div>
+            <div class="glass distanceTools" id="distanceTools" hidden>
+              <label><input id="naturalScale" type="checkbox" checked /> Физический масштаб</label>
+              <label><input id="markCenters" type="checkbox" checked /> Центры</label>
+              <button id="focusCrystal" type="button" class="link">Приблизить</button>
+            </div>
             <div class="legend">
               <span><em></em><span id="legend">Пучок</span></span
               ><label><input id="fov" type="checkbox" checked /><span id="fovText">Поле приёма</span></label>
             </div>
             <span id="help">Перетащите для вращения</span>
+          </div>
+          <div id="distances" hidden>
+            <div><b id="nearestReading"></b><span id="nearestMean"></span><span id="spacingInfo"></span></div>
+            <button type="button" class="link" id="pickNeighbor">Выбрать соседа</button>
+            <a class="link" id="distanceExport" download href="/api/neighbors.csv">CSV ↓</a>
+            <a class="link" id="toParcel" href="/parcel">Движение в 3D ↗</a>
           </div>
           <div id="metrics"></div>
         </section>

@@ -17,6 +17,7 @@ from zipfile import ZipFile
 import numpy as np
 
 from .alignment import CLOUDS
+from .atlid import uniform_receiver
 from .depth import export_study, summarize
 from .importance import SAMPLERS
 from .lidar import DEVICES, N_MACRO, ROOT, Shot
@@ -235,6 +236,29 @@ def study(
     return summarize(s, runs)
 
 
+def receiver_summary(sample, meta, out):
+    """Keep the original core estimator for the published depth experiment."""
+    result, rows = analyse(sample, meta, out)
+    if sample.scope == "beam" and sample.shot.cloud == "isotropic":
+        result["uniform_full_fov"] = uniform_receiver(
+            sample.shot, result["beam"], rows, out[:, -1]
+        )
+    return result
+
+
+def receiver_archive(raw, result):
+    archive = export_zip(*raw)
+    if "uniform_full_fov" not in result:
+        return archive
+    buf = io.BytesIO(archive)
+    with ZipFile(buf, "a") as z:
+        z.writestr(
+            "uniform_full_fov.json",
+            json.dumps(result["uniform_full_fov"], indent=2, allow_nan=False),
+        )
+    return buf.getvalue()
+
+
 @dataclass
 class Job:
     key: tuple
@@ -339,7 +363,7 @@ class Job:
                     self.source = "cache"
             if self.stop.is_set():
                 raise InterruptedError
-            self.result, _ = analyse(s, meta, out)
+            self.result = receiver_summary(s, meta, out)
             self.raw = (s, meta, out)
             self.completed = self.count
             self.state = "done"
@@ -442,7 +466,9 @@ class Jobs:
         job = self.get(name)
         if job.state != "done":
             raise ValueError("Нет завершённого расчёта")
-        return export_study(*job.raw) if job.source == "study" else export_zip(*job.raw)
+        if job.source == "study":
+            return export_study(*job.raw)
+        return receiver_archive(job.raw, job.result)
 
 
 def main():
@@ -559,12 +585,12 @@ def main():
         engine=args.engine,
         cache=CACHE if args.cache else None,
     )
-    result, _ = analyse(s, meta, out)
+    result = receiver_summary(s, meta, out)
     save(args.out.with_suffix(".npz"), meta, out)
     args.out.with_suffix(".json").write_text(
         json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
     )
-    args.out.with_suffix(".zip").write_bytes(export_zip(s, meta, out))
+    args.out.with_suffix(".zip").write_bytes(receiver_archive((s, meta, out), result))
     checkpoint.unlink(missing_ok=True)
     print(f"Доля энергии на апертуре {result['received_fraction']:.6g}")
     stats = meta["execution"]

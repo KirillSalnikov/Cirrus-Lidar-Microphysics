@@ -137,7 +137,8 @@ def test_interparticle_can_enter_or_leave_receiver():
     assert w[3, 0] == 0 and w[3, 1] > 0 and w[4, 0] > 0 and w[4, 1] == 0
 
 
-def test_order_export():
+def test_order_export(monkeypatch):
+    monkeypatch.setenv("MBS_FAST_BIN", "/missing/mbs_po")
     s = sample(EXAMPLE_SHOT, "beam", count=1000, mode="fast", sampling="guided")
     m, y = reference(s, 12)
     with ZipFile(io.BytesIO(export_zip(s, m, y))) as z:

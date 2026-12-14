@@ -1,0 +1,422 @@
+{
+  "units": "Mm^-1 sr^-1",
+  "sha256": [
+    "a6f3d6b0fba1249f2b8744bf711c9c1d4252525ca75bb2295442d0f14d1c581b",
+    "f0e2683410576656551f8e8b289a028f367114d2af86e5eed34bdac2d8f42406",
+    "86c1267e41241cff88d352ea7006e3e9b28bda4d445a9761677f062e5dbe0a08",
+    "c7f7ce86ef34f98956ff49f7c3697f042bb42060cdb03eaf880c5d7f97794a07"
+  ],
+  "source": "10.5281/zenodo.22043988",
+  "verify2": {
+    "all": {
+      "records": 1115,
+      "profiles": 165,
+      "equivalent_radius_um": 64.03289048237689,
+      "observed": {
+        "mie": 2.7380531365403296,
+        "ray": 0.37134957638092414
+      },
+      "acm_forward": {
+        "mie": 2.8470573834807875,
+        "ray": 0.2853680676881461
+      },
+      "mean_profile": {
+        "mie": 3.9232299552010437,
+        "ray": 0.3380449908942784
+      },
+      "individual_profiles": {
+        "mie": 3.8002309842261845,
+        "ray": 0.37657253442398586
+      },
+      "path_samples": 1024,
+      "mean_profile_moments": {
+        "mie": 3.9101393415105687,
+        "ray": 0.33691638619334874
+      },
+      "individual_profiles_moments": {
+        "mie": 3.709378026700624,
+        "ray": 0.36982108602477676
+      },
+      "mean_profile_single": {
+        "mie": 0.8184493409501182,
+        "ray": 0.07051788617706671
+      },
+      "averaging_relative_change": {
+        "mie": -0.03135145591244248,
+        "ray": 0.11397164450739261
+      },
+      "bias_individual_profiles": {
+        "mie": 1.062177847685856,
+        "ray": 0.005222958043061839
+      },
+      "rmse_individual_profiles": {
+        "mie": 1.2466428060515642,
+        "ray": 0.21632860915480936
+      },
+      "rmse_acm_forward": {
+        "mie": 0.6246907379872482,
+        "ray": 0.23087269487978782
+      },
+      "sensitivity_to_halo_um": {
+        "20": {
+          "mie": 3.469778905738777,
+          "ray": 0.29897080527430164
+        },
+        "40": {
+          "mie": 4.16694411227319,
+          "ray": 0.35904510261280115
+        },
+        "80": {
+          "mie": 4.355039342369591,
+          "ray": 0.3752537829531537
+        }
+      },
+      "upper_molecular": {
+        "reference": {
+          "points": 12265,
+          "observed": 1.3304042845815847,
+          "acm_forward": 1.3681959394085672,
+          "ideal": {
+            "mean": 1.4153032083686277,
+            "relative_bias": 0.06381437941155155,
+            "rmse": 0.23523618644001734
+          },
+          "cabannes": {
+            "mean": 1.3566508687816328,
+            "relative_bias": 0.019728276963797198,
+            "rmse": 0.2210214863892048
+          },
+          "aerosol_coverage": 0.5040358744394619,
+          "liquid_coverage": 1.0,
+          "tau_above": 0.0
+        },
+        "upper_half": {
+          "points": 6690,
+          "observed": 1.2762790072272003,
+          "acm_forward": 1.3144370559731424,
+          "ideal": {
+            "mean": 1.3601423433402096,
+            "relative_bias": 0.06570924980988901,
+            "rmse": 0.2349181611484027
+          },
+          "cabannes": {
+            "mean": 1.3037759547553949,
+            "relative_bias": 0.021544621021334143,
+            "rmse": 0.2211243435862937
+          },
+          "aerosol_coverage": 0.5040358744394619,
+          "liquid_coverage": 1.0,
+          "tau_above": 0.0
+        }
+      }
+    },
+    "converged": {
+      "records": 621,
+      "profiles": 92,
+      "equivalent_radius_um": 69.79420525583294,
+      "observed": {
+        "mie": 2.4686540207555954,
+        "ray": 0.3848667281620468
+      },
+      "acm_forward": {
+        "mie": 2.685799889697839,
+        "ray": 0.29838681829793123
+      },
+      "mean_profile": {
+        "mie": 3.7621543215253435,
+        "ray": 0.35014261820420395
+      },
+      "individual_profiles": {
+        "mie": 3.578811774840241,
+        "ray": 0.39164914268415235
+      },
+      "path_samples": 1024,
+      "mean_profile_moments": {
+        "mie": 3.7800735238234444,
+        "ray": 0.35180984471497856
+      },
+      "individual_profiles_moments": {
+        "mie": 3.5513914243804408,
+        "ray": 0.3901308478926453
+      },
+      "mean_profile_single": {
+        "mie": 0.7741084682313664,
+        "ray": 0.07204230556038362
+      },
+      "averaging_relative_change": {
+        "mie": -0.048733393427297655,
+        "ray": 0.11854176647454473
+      },
+      "bias_individual_profiles": {
+        "mie": 1.1101577540846435,
+        "ray": 0.006782414522105425
+      },
+      "rmse_individual_profiles": {
+        "mie": 1.2317811555018279,
+        "ray": 0.20985713818559631
+      },
+      "rmse_acm_forward": {
+        "mie": 0.49714182416777375,
+        "ray": 0.22126766542536683
+      },
+      "sensitivity_to_halo_um": {
+        "20": {
+          "mie": 3.2808952286810174,
+          "ray": 0.30534915756381353
+        },
+        "40": {
+          "mie": 3.9092834472260347,
+          "ray": 0.3638359703038835
+        },
+        "80": {
+          "mie": 4.078009883447036,
+          "ray": 0.37954068943071706
+        }
+      },
+      "upper_molecular": {
+        "reference": {
+          "points": 6831,
+          "observed": 1.337232547160583,
+          "acm_forward": 1.3708949244971138,
+          "ideal": {
+            "mean": 1.41807722707606,
+            "relative_bias": 0.060456709707775724,
+            "rmse": 0.22864807112681296
+          },
+          "cabannes": {
+            "mean": 1.3593099278915124,
+            "relative_bias": 0.016509754251650133,
+            "rmse": 0.2150221196684561
+          },
+          "aerosol_coverage": 0.47342995169082125,
+          "liquid_coverage": 1.0,
+          "tau_above": 0.0
+        },
+        "upper_half": {
+          "points": 3726,
+          "observed": 1.2905872878493,
+          "acm_forward": 1.3171722391572467,
+          "ideal": {
+            "mean": 1.3629525117758563,
+            "relative_bias": 0.05607154557298433,
+            "rmse": 0.2246320749323504
+          },
+          "cabannes": {
+            "mean": 1.3064696654932078,
+            "relative_bias": 0.012306318056467758,
+            "rmse": 0.2131727754613136
+          },
+          "aerosol_coverage": 0.47342995169082125,
+          "liquid_coverage": 1.0,
+          "tau_above": 0.0
+        }
+      }
+    }
+  },
+  "verify6": {
+    "all": {
+      "records": 514,
+      "profiles": 85,
+      "equivalent_radius_um": 24.43102166729717,
+      "observed": {
+        "mie": 2.066955589159339,
+        "ray": 1.375957967579614
+      },
+      "acm_forward": {
+        "mie": 2.0538748541301732,
+        "ray": 1.370519680858261
+      },
+      "mean_profile": {
+        "mie": 2.01923794350743,
+        "ray": 1.3793839850412852
+      },
+      "individual_profiles": {
+        "mie": 2.0408648401315466,
+        "ray": 1.3913612398703923
+      },
+      "path_samples": 1024,
+      "mean_profile_moments": {
+        "mie": 1.9277305561654547,
+        "ray": 1.316868517416753
+      },
+      "individual_profiles_moments": {
+        "mie": 1.9425527973135166,
+        "ray": 1.3381570070901285
+      },
+      "mean_profile_single": {
+        "mie": 1.6826351079005926,
+        "ray": 1.1494380040208532
+      },
+      "averaging_relative_change": {
+        "mie": 0.01071042503616515,
+        "ray": 0.008683046170605335
+      },
+      "bias_individual_profiles": {
+        "mie": -0.026090749027793,
+        "ray": 0.015403272290778298
+      },
+      "rmse_individual_profiles": {
+        "mie": 0.407891613046478,
+        "ray": 0.2551319879685055
+      },
+      "rmse_acm_forward": {
+        "mie": 0.3947579080265407,
+        "ray": 0.2552894482300697
+      },
+      "sensitivity_to_halo_um": {
+        "20": {
+          "mie": 2.0782643017309526,
+          "ray": 1.4197059382330253
+        },
+        "40": {
+          "mie": 2.191177364242869,
+          "ray": 1.4968432171910382
+        },
+        "80": {
+          "mie": 2.224046516015206,
+          "ray": 1.5192990788361347
+        }
+      },
+      "upper_molecular": {
+        "reference": {
+          "points": 5654,
+          "observed": 1.3307491870018757,
+          "acm_forward": 1.3496194024113652,
+          "ideal": {
+            "mean": 1.3966456708773178,
+            "relative_bias": 0.04951833487413526,
+            "rmse": 0.27198782872790545
+          },
+          "cabannes": {
+            "mean": 1.338766528311517,
+            "relative_bias": 0.006024682478073862,
+            "rmse": 0.2639463761628731
+          },
+          "aerosol_coverage": 0.9591439688715954,
+          "liquid_coverage": 0.7879377431906615,
+          "tau_above": 0.00934452359269899
+        },
+        "upper_half": {
+          "points": 3084,
+          "observed": 1.2783788337616726,
+          "acm_forward": 1.2999155623084806,
+          "ideal": {
+            "mean": 1.3456807095479362,
+            "relative_bias": 0.052646268859306344,
+            "rmse": 0.272508699896717
+          },
+          "cabannes": {
+            "mean": 1.2899136332879662,
+            "relative_bias": 0.00902299007278784,
+            "rmse": 0.26429059919794606
+          },
+          "aerosol_coverage": 0.9591439688715954,
+          "liquid_coverage": 0.7879377431906615,
+          "tau_above": 0.009344523592698988
+        }
+      }
+    },
+    "converged": {
+      "records": 479,
+      "profiles": 79,
+      "equivalent_radius_um": 24.452236536596995,
+      "observed": {
+        "mie": 2.1130917537110716,
+        "ray": 1.3819951075926995
+      },
+      "acm_forward": {
+        "mie": 2.0979146825120356,
+        "ray": 1.3860788268863273
+      },
+      "mean_profile": {
+        "mie": 2.0565349894273632,
+        "ray": 1.3931522821463105
+      },
+      "individual_profiles": {
+        "mie": 2.0802003007836256,
+        "ray": 1.404286880689138
+      },
+      "path_samples": 1024,
+      "mean_profile_moments": {
+        "mie": 1.9615766037473734,
+        "ray": 1.3288205842446679
+      },
+      "individual_profiles_moments": {
+        "mie": 1.978953003166183,
+        "ray": 1.3499116897061636
+      },
+      "mean_profile_single": {
+        "mie": 1.726471205827395,
+        "ray": 1.1695531344794288
+      },
+      "averaging_relative_change": {
+        "mie": 0.011507371125667909,
+        "ray": 0.007992377204933732
+      },
+      "bias_individual_profiles": {
+        "mie": -0.0328914529274458,
+        "ray": 0.022291773096437796
+      },
+      "rmse_individual_profiles": {
+        "mie": 0.40321598102082773,
+        "ray": 0.2569078202755396
+      },
+      "rmse_acm_forward": {
+        "mie": 0.3900579919851161,
+        "ray": 0.2556137238382765
+      },
+      "sensitivity_to_halo_um": {
+        "20": {
+          "mie": 2.117734389197608,
+          "ray": 1.4346101442439816
+        },
+        "40": {
+          "mie": 2.229826045950751,
+          "ray": 1.5105472310520534
+        },
+        "80": {
+          "mie": 2.262754573374607,
+          "ray": 1.5328557369178737
+        }
+      },
+      "upper_molecular": {
+        "reference": {
+          "points": 5269,
+          "observed": 1.3318573587282996,
+          "acm_forward": 1.3501037604899533,
+          "ideal": {
+            "mean": 1.3971093812525226,
+            "relative_bias": 0.04899325148942957,
+            "rmse": 0.27256827990645577
+          },
+          "cabannes": {
+            "mean": 1.3392110218162767,
+            "relative_bias": 0.005521359355628475,
+            "rmse": 0.26470097799090775
+          },
+          "aerosol_coverage": 0.9561586638830898,
+          "liquid_coverage": 0.7724425887265136,
+          "tau_above": 0.009174480521700501
+        },
+        "upper_half": {
+          "points": 2874,
+          "observed": 1.2772441375743782,
+          "acm_forward": 1.3003821163488216,
+          "ideal": {
+            "mean": 1.346127771388409,
+            "relative_bias": 0.05393145428316326,
+            "rmse": 0.2726176853761591
+          },
+          "cabannes": {
+            "mean": 1.2903421681988534,
+            "relative_bias": 0.010254915437975631,
+            "rmse": 0.2640761767353284
+          },
+          "aerosol_coverage": 0.9561586638830898,
+          "liquid_coverage": 0.7724425887265136,
+          "tau_above": 0.0091744805217005
+        }
+      }
+    }
+  }
+}
